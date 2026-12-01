@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf8ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hàng Châu">
+<title>Cẩm nang Hàng Châu – Thượng Hải</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Serif:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cẩm nang du lịch gia đình, vui tươi, đọc nhanh trên điện thoại
+   IDEA: sổ tay du lịch kiểu trang mẫu Bắc Kinh: hero có cảnh minh họa, thẻ chuyến bay, dải ngày, thẻ hoạt động gấp/mở
+   PICTURE: cảnh Hồ Tây (tháp Lôi Phong) nối sang đường chân trời Thượng Hải (tháp Minh Châu) lúc hoàng hôn
+   COLOUR and TYPE: tím oải hương nền, hồng/cam/xanh theo loại hoạt động; Playfair Display + Be Vietnam Pro + dấu son 杭沪
+   LAYOUT: một cột tối đa 760px; hero → thẻ chỉ số → tab mục → nội dung; nút trái tim nổi để chuyển mục */
+:root{--bg:#f9f6ff;--surface:#fff;--ink:#2b2540;--muted:#6d6786;--line:#e7dff8;--accent:#9479e0;--accent-soft:#f1ecff;--on-accent:#fff;
+--warn:#c2410c;--warn-soft:#fff1e6;--good:#15803d;--good-soft:#e3f6ea;--urg:#c2334d;--urg-bg:#ffe3e6;--urg-line:#f3a1ab;
+--c-mv:#2f7fd1;--c-mv-bg:#dcecfb;--c-see:#c9306f;--c-see-bg:#fde1ec;--c-eat:#c2670a;--c-eat-bg:#ffe8cf;--c-shop:#7b3fc4;--c-shop-bg:#ecdffa;
+--c-rest:#1f8a52;--c-rest-bg:#dcf3e5;--c-ks:#1a9a8e;--c-ks-bg:#d8f3ef;--c-tr:#4f6ad6;--c-tr-bg:#e3e8fd;
+--display:"Be Vietnam Pro",system-ui,sans-serif;--serif:"Noto Serif","Times New Roman",Georgia,serif;color-scheme:light}
+:root[data-theme=dark]{--bg:#140b2a;--surface:#1f1440;--ink:#f3ecff;--muted:#b9abd9;--line:#3b2b66;--accent:#c9a7ff;--accent-soft:#2d1c56;--on-accent:#1a0d33;
+--warn:#ffb27a;--warn-soft:#3a2236;--good:#7ad7a0;--good-soft:#182a2e;--urg:#ffb0bb;--urg-bg:#3a1c23;--urg-line:#d9707f;
+--c-mv:#9fb8ff;--c-mv-bg:#1f2556;--c-see:#f59ad0;--c-see-bg:#3b1a48;--c-eat:#f7bd7c;--c-eat-bg:#3a2338;--c-shop:#d2b0ff;--c-shop-bg:#2e1d55;
+--c-rest:#7ad7a0;--c-rest-bg:#182a2e;--c-ks:#6fd6c9;--c-ks-bg:#163233;--c-tr:#a9b8ff;--c-tr-bg:#1e2452;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:15.5px/1.6 "Be Vietnam Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;
+background:linear-gradient(180deg,#efe4ff 0,#fbe6f0 380px,var(--bg) 820px) no-repeat,var(--bg)}
+:root[data-theme=dark] body{background:radial-gradient(60vmax 40vmax at 12% 8%,rgba(150,80,255,.28),transparent 60%) fixed,radial-gradient(50vmax 36vmax at 92% 38%,rgba(255,110,210,.16),transparent 62%) fixed,linear-gradient(#1d0f3d,#140b2a 55%,#0f0822) fixed}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance;font-weight:700;letter-spacing:-.012em}
+button,input{font:inherit;color:inherit;cursor:pointer}
+.zh,.addr,.seal{font-synthesis:none}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px calc(110px + env(safe-area-inset-bottom))}
+/* hero */
+.hero{position:relative;height:270px;border-radius:22px;overflow:hidden;isolation:isolate;box-shadow:0 14px 34px -18px rgba(70,45,140,.55);background:#d9ccff}
+.scene{position:absolute;inset:0}.scene svg{display:block;width:100%;height:100%}
+:root[data-theme=dark] .scene{filter:brightness(.66) saturate(.9)}
+.hero-txt{position:absolute;left:22px;top:16px;right:22px;z-index:2;color:#2b2540}
+:root[data-theme=dark] .hero-txt{color:#fff}
+.kick{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.kick::before{content:"";width:26px;height:2px;background:currentColor}
+.ttl{display:flex;align-items:center;gap:12px;margin-top:6px;font-family:var(--serif);font-weight:800;font-size:clamp(34px,8.4vw,54px);line-height:1.02;text-shadow:0 1px 16px rgba(255,255,255,.9)}
+:root[data-theme=dark] .ttl,:root[data-theme=dark] .hero .sub{text-shadow:0 1px 14px rgba(10,5,30,.7)}
+.ttl small{display:block;font-size:.62em}
+.seal{flex:none;font-family:"Kaiti SC",STKaiti,KaiTi,"Noto Serif SC","Noto Serif CJK SC","Songti SC",serif;font-weight:400;font-size:20px;line-height:1;writing-mode:vertical-rl;color:#fff;background:#d23f4f;border-radius:7px;padding:7px 4px;box-shadow:0 4px 10px -4px rgba(150,25,45,.7);transform:rotate(4deg)}
+.uline{width:min(330px,80%);height:4px;border-radius:4px;background:linear-gradient(90deg,#e9a23b,#f2c75c);margin:8px 0}
+.hero .sub{display:inline-block;font-weight:700;font-size:14.5px;padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);max-width:100%}
+.cap,.theme{position:absolute;bottom:12px;z-index:2;background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.cap{left:12px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;max-width:calc(100% - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme{right:12px;border-radius:999px;display:flex;padding:3px;gap:2px}
+.theme button{border:0;background:transparent;border-radius:999px;width:36px;height:36px;font-size:16px}
+.theme button[aria-pressed=true]{background:var(--accent);box-shadow:0 4px 10px -4px var(--accent)}
+.cl{animation:drift 60s linear infinite}
+@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(420px)}}
+.boat{animation:bob 4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate(18px,2px)}}
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 20px -16px rgba(70,45,140,.55);text-align:left;overflow:hidden}
+.st-k{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-v{font-size:18px;font-weight:800;line-height:1.25}
+.st-s{font-size:12.5px;color:var(--muted);font-weight:600}
+.st-count{background:linear-gradient(135deg,#8a6ee0,#c98ade);border-color:transparent}
+.st-count::after{content:"";position:absolute;right:-18px;bottom:-22px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.16)}
+.st-count *{color:#fff!important}
+.st-rem{background:var(--urg-bg);border-color:var(--urg-line)}
+.st-rem .st-k{color:var(--urg)}
+.urg{display:inline-block;background:var(--urg);color:#fff;border-radius:999px;font-size:12px;padding:0 8px;margin-right:6px;transform:rotate(-4deg)}
+:root[data-theme=dark] .urg{color:#3a1c23}
+.fl .st-k{color:var(--fc)}
+.st-k,.st-v,.st-s{display:block}
+.fl-row{display:flex;width:100%;justify-content:space-between;gap:8px;font-weight:800;font-size:17px}
+.fl-line{display:flex;width:100%;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.fl-line>span{flex:none}
+.fl-line i{flex:1 1 auto;min-width:28px;height:2px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--fc) 55%,transparent) 0 4px,transparent 4px 8px);position:relative;display:block}
+.fl-line i b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--fc)}
+.fly{--fc:#2f7fd1}.back{--fc:#c9306f}
+/* tabs */
+.vtabs{display:flex;gap:8px;overflow-x:auto;margin:16px -14px 0;padding:4px 14px 6px;scrollbar-width:none}
+.vtabs::-webkit-scrollbar{display:none}
+.view-btn{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--va);min-height:44px}
+.view-btn[aria-selected=true]{background:var(--va);border-color:var(--va);color:#fff}
+.view-btn .badge{margin-left:6px;background:color-mix(in srgb,var(--va) 15%,var(--surface));color:var(--va);border-radius:999px;padding:0 7px;font-size:13px}
+.view-btn[aria-selected=true] .badge{background:rgba(255,255,255,.3);color:#fff}
+.v-lt{--va:#9479e0}.v-dt{--va:#d0661c}.v-tt{--va:#2f7fd1}.v-cp{--va:#2b9a5f}.v-ck{--va:#c9306f}.v-ly{--va:#b8860b}
+section.view{display:none;--accent:var(--va)}section.view.on{display:block}
+.vhead{display:flex;align-items:center;gap:14px;margin:22px 0 14px}
+.vh-ico{flex:none;width:52px;height:52px;display:grid;place-items:center;font-size:26px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--va) 12%,var(--surface)),color-mix(in srgb,var(--va) 26%,var(--surface)));box-shadow:0 10px 22px -12px var(--va),inset 0 0 0 1.5px color-mix(in srgb,var(--va) 30%,transparent)}
+.vh-t{font-family:var(--serif);font-size:30px;color:var(--va)}
+.vh-s{margin:0;color:var(--muted);font-size:14px}
+/* days */
+.days{display:grid;grid-template-columns:repeat(8,minmax(58px,1fr));gap:8px;overflow-x:auto;padding:2px 72px 6px 2px;scroll-padding-inline:2px 72px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day-btn{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:7px 4px;text-align:center;line-height:1.2;min-height:44px}
+.day-btn .w{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.day-btn .n{display:block;font-size:22px;font-weight:800}
+.day-btn .e{display:block;font-size:15px;margin-top:2px}
+.day-btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 6px 16px -10px var(--accent)}
+.day-btn[aria-pressed=true] .n{color:var(--accent)}
+.day-btn.today{border-style:dashed}
+.dh-card{position:relative;display:flex;gap:12px;margin:14px 0 8px;padding:12px;background:var(--surface);border:1px solid color-mix(in srgb,var(--d1) 45%,var(--line));border-radius:16px;box-shadow:0 10px 26px -20px rgba(70,45,140,.6);overflow:hidden}
+.dh-card::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 45%,color-mix(in srgb,var(--d2) 55%,transparent));pointer-events:none}
+.dh-card>*{position:relative}
+.dh-date{flex:none;align-self:flex-start;width:64px;height:84px;border-radius:12px;background:linear-gradient(160deg,var(--d1),var(--d2));color:#2a2340;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 20px -12px var(--d1),inset 0 0 0 1px rgba(255,255,255,.35)}
+.dh-date .mm{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.dh-date .dd{font-family:var(--serif);font-size:30px;font-weight:800;line-height:1}
+.dh-date .wd{font-size:12px;font-weight:700}
+.dh-main{flex:1;display:flex;flex-direction:column;justify-content:center}
+.dh-kick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.dh-kick span{font-size:11.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.dh-main h2{font-size:17.5px;line-height:1.3}
+.dh-stay{font-size:13px;color:var(--muted);margin-top:4px}
+.link-btn{border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline;padding:8px 2px;min-height:40px}
+.controls{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.controls::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;color:var(--cat,var(--accent));min-height:38px;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:currentColor;background:var(--cat-bg,var(--accent-soft))}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 6px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 14px}
+.opt[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.opt h3{font-size:15.5px}.opt p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.day-note{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--d1) 60%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--d1) 14%,var(--surface)),var(--surface));margin-top:6px}
+.day-note .ico{font-size:20px;line-height:1.3}
+.day-note b{display:block;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.day-note ul{margin:4px 0 0;padding-left:18px;font-size:14.5px}
+.day-btn .tp{display:block;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.wx{display:flex;gap:12px;align-items:center;margin:4px 0 6px;padding:12px 14px;border-radius:16px;border:1px solid color-mix(in srgb,#2f7fd1 30%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,#9fc9ff 22%,var(--surface)),var(--surface))}
+.wx-ic{font-size:34px;line-height:1;flex:none}
+.wx b{display:block;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--c-mv)}
+.wx-t{font-size:22px;font-weight:800;white-space:nowrap}
+.wx .muted{line-height:1.5}
+table.wt{width:100%;border-collapse:collapse;font-size:14px}
+.wt th,.wt td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+.wt th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wt td.n,.wt th.n{text-align:right;white-space:nowrap}
+/* timeline */
+.cat-mv{--cat:var(--c-mv);--cat-bg:var(--c-mv-bg)}.cat-see{--cat:var(--c-see);--cat-bg:var(--c-see-bg)}.cat-eat{--cat:var(--c-eat);--cat-bg:var(--c-eat-bg)}
+.cat-shop{--cat:var(--c-shop);--cat-bg:var(--c-shop-bg)}.cat-rest{--cat:var(--c-rest);--cat-bg:var(--c-rest-bg)}.cat-ks{--cat:var(--c-ks);--cat-bg:var(--c-ks-bg)}.cat-tr{--cat:var(--c-tr);--cat-bg:var(--c-tr-bg)}
+.timeline{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.card{background:linear-gradient(120deg,color-mix(in srgb,var(--cat-bg) 40%,var(--surface)),var(--surface) 50%);border:1px solid var(--line);border-left:5px solid var(--cat);border-radius:16px;padding:12px 14px;box-shadow:0 10px 24px -20px rgba(70,45,140,.6);animation:rise .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*40ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.card.done{opacity:.6}.card.done h3{text-decoration:line-through}
+.time{font-weight:800;font-size:15px;color:var(--cat);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fold-head{cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:none;padding:0;text-align:left}
+.fh-t{flex:1 1 auto;min-width:0}
+.card h3{font-size:17px}
+.tag{display:inline-block;margin:5px 6px 0 0;font-size:12px;font-weight:800;padding:1px 10px;border-radius:999px;color:var(--cat);background:var(--cat-bg)}
+.tag.grp{color:#8a5a00;background:#fff1c9}
+:root[data-theme=dark] .tag.grp{color:#f2c75c;background:#3a3117}
+.fh-ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--cat-bg);color:var(--cat);font-weight:800;transition:transform .2s}
+.card.open .fh-ico{transform:rotate(180deg)}
+.sum{color:var(--muted);font-size:14.5px;margin:6px 0 0}
+.full{display:none}.card.open .full{display:block}
+.zhbox{margin-top:10px;background:color-mix(in srgb,var(--cat) 7%,var(--surface));border:1px dashed color-mix(in srgb,var(--cat) 40%,var(--line));border-radius:12px;padding:8px 12px}
+.zhbox b{font-size:12.5px;color:var(--cat)}
+.zh{display:block;font-size:18px;font-weight:700;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;user-select:all}
+.how{color:var(--muted);font-size:14.5px;border-top:1px dashed var(--line);padding-top:8px;margin:10px 0 0}
+.how b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:0 12px;min-height:40px;font-size:13.5px;font-weight:700;text-decoration:none}
+.btn i{font-style:normal}
+.price{font-weight:800;color:var(--cat);font-size:14px;white-space:nowrap}
+.price span{color:var(--muted);font-weight:600}
+.tick{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.tick input,.checks input{width:20px;height:20px;accent-color:var(--accent)}
+.daytot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--accent-soft);font-weight:700}
+.daytot b{font-size:19px;color:var(--accent);white-space:nowrap}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+/* generic panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--pc,var(--accent));border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 10px 24px -20px rgba(70,45,140,.6)}
+.panel h3{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--pc,var(--accent));font-weight:800}
+.big{font-size:28px;font-weight:800;color:var(--pc,var(--accent));font-variant-numeric:tabular-nums;line-height:1.3}
+.muted{color:var(--muted);font-size:13.5px}
+.bars{display:grid;gap:9px;margin-top:10px}
+.bar{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;white-space:nowrap;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:6px;background:var(--pc,var(--accent))}
+.bar b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13.5px}
+.todo{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.todo li{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:16px;padding:12px 14px}
+.todo li[data-s=todo]{--sc:#c2410c}.todo li[data-s=book]{--sc:#2f7fd1}.todo li[data-s=done]{--sc:#15803d}
+.todo h3{font-size:16.5px;margin:6px 0}
+.dchip{display:inline-block;font-size:12.5px;font-weight:800;padding:1px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);margin-right:6px}
+.dchip.dl{background:var(--urg-bg);color:var(--urg)}
+.todo p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+.status{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.status button{border:0;background:var(--surface);padding:6px 12px;font-size:13px;font-weight:800;color:var(--muted);min-height:36px}
+.status button[aria-pressed=true].s-todo{background:var(--warn-soft);color:var(--warn)}
+.status button[aria-pressed=true].s-book{background:var(--c-mv-bg);color:var(--c-mv)}
+.status button[aria-pressed=true].s-done{background:var(--good-soft);color:var(--good)}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#c9306f,#f29bc0);border-radius:6px;transition:width .3s}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.checks input:checked+span{text-decoration:line-through;color:var(--muted)}
+.checks small{display:block;color:var(--muted);font-size:13px}
+.tips{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.tips li{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:11px 14px;font-size:15px}
+.tips li .d{display:inline-block;font-size:12px;font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:0 8px;margin-right:6px}
+.sec-title{font-size:19px;margin:22px 0 10px;color:var(--accent)}
+.hotel h4{margin:4px 0 2px;font-size:18px}
+.addr{font-family:"PingFang SC","Noto Sans SC",sans-serif;font-size:20px;font-weight:700;margin:8px 0;user-select:all}
+footer{margin-top:26px;font-size:13px;color:var(--muted)}
+/* fab + sheet */
+.fab{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:56px;height:53px;border:0;background:none;padding:0;filter:drop-shadow(0 10px 18px rgba(200,40,80,.45))}
+.fab svg{width:100%;height:100%}
+.fab span{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;padding-bottom:6px}
+.sheet{position:fixed;inset:0;z-index:30;display:none;background:rgba(30,15,60,.35);backdrop-filter:blur(2px)}
+.sheet.on{display:block}
+.sheet-in{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;animation:up .25s ease both}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet-in h3{font-size:15px;color:var(--muted);margin:0 0 10px}
+.sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet-grid button{border:1.5px solid var(--line);background:color-mix(in srgb,var(--va) 8%,var(--surface));border-radius:14px;padding:12px;min-height:56px;font-weight:800;color:var(--va);text-align:left}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:359px){.stats{grid-template-columns:1fr}.ttl{font-size:30px}}
+@media(min-width:640px){.card{display:grid;grid-template-columns:96px 1fr;gap:0 14px}.stats{grid-template-columns:1fr 1fr 1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero" id="hero">
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdbdff"/><stop offset=".55" stop-color="#f6d6ec"/><stop offset="1" stop-color="#ffe6cf"/></linearGradient>
+          <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b3f2"/><stop offset="1" stop-color="#8f86dc"/></linearGradient>
+          <radialGradient id="sun"><stop offset="0" stop-color="#fff4c2"/><stop offset=".5" stop-color="#ffd36b"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="400" height="270" fill="url(#sky)"/>
+        <circle cx="360" cy="70" r="46" fill="url(#sun)"/>
+        <g fill="#fff" opacity=".85" class="cl"><ellipse cx="60" cy="60" rx="34" ry="9"/><ellipse cx="80" cy="54" rx="20" ry="9"/><ellipse cx="250" cy="40" rx="28" ry="7"/></g>
+        <path d="M0 200 Q60 160 120 188 T240 180 T400 176 V270 H0Z" fill="#c4b3ea"/>
+        <path d="M0 208 Q90 186 170 204 T400 196 V270 H0Z" fill="#a99ad9"/>
+        <!-- Shanghai skyline right -->
+        <g fill="#7f6fc4">
+          <rect x="300" y="150" width="14" height="56"/><rect x="318" y="160" width="10" height="46"/><rect x="372" y="140" width="12" height="66"/><rect x="386" y="156" width="14" height="50"/>
+          <path d="M335 206 L338 140 L346 112 L350 108 L354 112 L362 140 L365 206Z" fill="#6c5bb4"/>
+          <rect x="349" y="84" width="2" height="26" fill="#6c5bb4"/>
+        </g>
+        <g><circle cx="350" cy="150" r="9" fill="#e8577a"/><circle cx="350" cy="117" r="6" fill="#e8577a"/><rect x="348" y="96" width="4" height="6" fill="#e8577a"/></g>
+        <!-- Leifeng pagoda -->
+        <g transform="translate(262 46) scale(.8)">
+          <rect x="-24" y="188" width="48" height="14" fill="#5b3f8f"/>
+          <g fill="#c0394f"><rect x="-18" y="168" width="36" height="20"/><rect x="-15" y="146" width="30" height="18"/><rect x="-12" y="126" width="24" height="16"/><rect x="-9" y="108" width="18" height="14"/></g>
+          <g fill="#3d2e6b"><path d="M-30 170 L30 170 L22 162 L-22 162Z"/><path d="M-26 148 L26 148 L19 140 L-19 140Z"/><path d="M-22 128 L22 128 L16 120 L-16 120Z"/><path d="M-18 110 L18 110 L12 102 L-12 102Z"/></g>
+          <path d="M-6 102 L0 84 L6 102Z" fill="#e9a23b"/>
+          <g fill="#ffd36b" opacity=".9"><rect x="-4" y="174" width="8" height="10" rx="4"/><rect x="-3" y="150" width="6" height="9" rx="3"/><rect x="-3" y="129" width="6" height="8" rx="3"/></g>
+        </g>
+        <rect y="206" width="400" height="64" fill="url(#lake)"/>
+        <g stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"><path d="M40 222h40M150 232h30M240 220h50M90 248h36M290 244h44"/></g>
+        <!-- bridge -->
+        <path d="M20 214 Q60 196 100 214" fill="none" stroke="#5b3f8f" stroke-width="4"/>
+        <g class="boat"><path d="M120 236 h40 l-6 8 h-28z" fill="#5b3f8f"/><path d="M128 236 q12 -14 24 0" fill="#f2c75c"/></g>
+        <!-- willow + lantern left -->
+        <path d="M0 150 q30 -10 50 10 l-4 60 h-46z" fill="#6aa889" opacity=".9"/>
+        <g><line x1="30" y1="160" x2="30" y2="176" stroke="#5b3f8f"/><ellipse cx="30" cy="184" rx="8" ry="10" fill="#d23f4f"/><rect x="27" y="193" width="6" height="4" fill="#e9a23b"/></g>
+      </svg>
+    </div>
+    <div class="hero-txt">
+      <div class="kick">Cẩm nang du lịch</div>
+      <h1 class="ttl"><span>Hàng Châu<small>&amp; Thượng Hải</small></span><span class="seal">杭沪</span></h1>
+      <div class="uline"></div>
+      <div class="sub">25.12.2026 – 01.01.2027 · 8 ngày 7 đêm</div>
+    </div>
+    <div class="cap" id="cap">📍</div>
+    <div class="theme" role="group" aria-label="Giao diện">
+      <button data-th="auto" aria-label="Tự động">🌗</button><button data-th="light" aria-label="Sáng">☀️</button><button data-th="dark" aria-label="Tối">🌙</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div role="button" tabindex="0" class="stat st-count" data-go="lt"><div class="st-k">💜 Chuyến đi</div><div class="st-v" id="cdV">…</div><div class="st-s" id="cdS">6 người · 2 thành phố</div></div>
+    <div role="button" tabindex="0" class="stat st-rem" data-go="dt"><div class="st-k">🔔 Nhắc việc</div><div class="st-v" id="remV">…</div><div class="st-s" id="remS"></div></div>
+    <div role="button" tabindex="0" class="stat fl fly" data-go="tt"><div class="st-k">✈️ Bay đi · 25/12</div><div class="fl-row"><span>HAN</span><span>HGH</span></div><div class="fl-line"><span>02:50</span><i><b><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></b></i><span>06:50</span></div><div class="st-s">CA708 · Air China</div></div>
+    <div role="button" tabindex="0" class="stat fl back" data-go="tt"><div class="st-k">🛬 Bay về · 31/12</div><div class="fl-row"><span>PVG</span><span>HAN</span></div><div class="fl-line"><span>14:05</span><i><b><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></b></i><span>16:55</span></div><div class="st-s">CA755 · Air China</div></div>
+  </div>
+
+  <nav class="vtabs" id="vtabs" role="tablist"></nav>
+
+  <section class="view v-lt" id="v-lt">
+    <div class="vhead"><div class="vh-ico">📅</div><div><h2 class="vh-t">Lịch trình</h2><p class="vh-s">Mẹo: phím ← → để đổi ngày</p></div></div>
+    <div class="days" id="days"></div>
+    <div id="dayHead"></div>
+    <div id="wxBox"></div>
+    <div id="optBox"></div>
+    <button class="link-btn" id="expandAll">Mở hết chi tiết</button>
+    <div id="dayNote"></div>
+    <div class="controls" id="catBar"></div>
+    <ol class="timeline" id="timeline"></ol>
+    <div id="dayTot"></div>
+  </section>
+
+  <section class="view v-dt" id="v-dt">
+    <div class="vhead"><div class="vh-ico">📝</div><div><h2 class="vh-t">Đặt trước</h2><p class="vh-s">Bấm trạng thái để cập nhật</p></div></div>
+    <div class="controls" id="todoFilter"></div>
+    <ul class="todo" id="todoList"></ul>
+  </section>
+
+  <section class="view v-tt" id="v-tt">
+    <div class="vhead"><div class="vh-ico">🏨</div><div><h2 class="vh-t">Bay và khách sạn</h2><p class="vh-s">Đưa tài xế xem địa chỉ tiếng Trung</p></div></div>
+    <h2 class="sec-title">✈️ Chuyến bay</h2>
+    <div class="panel" style="--pc:#2f7fd1"><h3>Chiều đi · Thứ Sáu 25/12</h3><h4 style="margin:6px 0 2px;font-size:18px">CA708 · Air China</h4><p style="margin:4px 0 0"><b>02:50</b> Nội Bài (HAN) T2 → <b>06:50</b> Tiêu Sơn, Hàng Châu (HGH) T4 · bay 3 tiếng</p><p class="muted" style="margin:6px 0 0">Mã đặt chỗ: xem trong ứng dụng đặt vé.</p></div>
+    <div class="panel" style="--pc:#c9306f"><h3>Chiều về · Thứ Năm 31/12</h3><h4 style="margin:6px 0 2px;font-size:18px">CA755 · Air China</h4><p style="margin:4px 0 0"><b>14:05</b> Phố Đông, Thượng Hải (PVG) T2 → <b>16:55</b> Nội Bài (HAN) T2 · bay 3g50p</p><p class="muted" style="margin:6px 0 0">Mã đặt chỗ: xem trong ứng dụng đặt vé.</p><p class="muted" style="margin:6px 0 0">Ảnh đặt chỗ cho thấy cả 2 mã cùng bay về 31/12. Sheet cũ ghi một nhóm ở thêm tới 01/01 – cần xác nhận.</p></div>
+    <h2 class="sec-title">🌤️ Thời tiết các ngày đi</h2>
+    <div class="panel" style="--pc:#2f7fd1"><h3>Trung bình 11 năm (2015–2025)</h3><div style="overflow-x:auto"><table class="wt" id="wxTable"></table></div><p class="muted" style="margin:10px 0 0">Nguồn: Open-Meteo Historical Weather API (dữ liệu tái phân tích ERA5). Đây là số liệu các năm trước, chưa phải dự báo. Dự báo thật chỉ có trong khoảng 16 ngày trước ngày đi (từ khoảng 09/12).</p><p style="margin:8px 0 0;font-size:14.5px">👕 Gợi ý: trời khoảng 0–11°C, sáng sớm và tối có thể dưới 0°C. Mang áo phao, mũ len, găng tay, khăn cho cả nhà (nhất là 2 bé) và ô gấp.</p></div>
+    <h2 class="sec-title">🏨 Khách sạn</h2>
+    <div id="hotels"></div>
+  </section>
+
+  <section class="view v-cp" id="v-cp">
+    <div class="vhead"><div class="vh-ico">💰</div><div><h2 class="vh-t">Chi phí</h2><p class="vh-s">Tạm tính theo sheet · 1 ¥ = 4.000 đ</p></div></div>
+    <div id="costs"></div>
+  </section>
+
+  <section class="view v-ck" id="v-ck">
+    <div class="vhead"><div class="vh-ico">✅</div><div><h2 class="vh-t">Checklist</h2><p class="vh-s">Chuẩn bị trước khi bay</p></div></div>
+    <h3 id="progLabel" style="font-size:16px"></h3>
+    <div class="prog"><i id="progBar"></i></div>
+    <ul class="checks" id="checkList"></ul>
+  </section>
+
+  <section class="view v-ly" id="v-ly">
+    <div class="vhead"><div class="vh-ico">💡</div><div><h2 class="vh-t">Lưu ý</h2><p class="vh-s">Gom từ ghi chú trong sheet</p></div></div>
+    <div class="controls" id="tipBar"></div>
+    <ul class="tips" id="tipList"></ul>
+  </section>
+
+  <footer>Dữ liệu lấy từ Google Sheet “Shanghai 2026 Trip” (tab Detailed December plan), cập nhật ngày 01/12/2026. Giá vé, giờ mở cửa là tạm tính và có thể thay đổi, nên kiểm tra lại gần ngày đi. Dấu tick và trạng thái chỉ lưu trên trình duyệt đang dùng.</footer>
+</div>
+
+<button class="fab" id="fab" aria-label="Chọn mục">
+  <svg viewBox="0 0 66 62" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a93"/><stop offset="1" stop-color="#d1294f"/></linearGradient></defs><path d="M33 58 C10 42 2 30 4 18 C6 7 18 2 27 8 C30 10 32 13 33 15 C34 13 36 10 39 8 C48 2 60 7 62 18 C64 30 56 42 33 58Z" fill="url(#hg)" stroke="#fff" stroke-width="2"/><ellipse cx="20" cy="16" rx="6" ry="4" fill="#fff" opacity=".45"/></svg>
+  <span id="fabIco">📅</span>
+</button>
+<div class="sheet" id="sheet"><div class="sheet-in"><h3>Chọn mục</h3><div class="sheet-grid" id="sheetGrid"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const R=4000;
+const fmt=n=>Math.round(n).toLocaleString("vi-VN");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem("hz-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("hz-"+k,JSON.stringify(v))}catch(e){}}};
+const CAT={mv:["🚕","Di chuyển"],see:["🏯","Tham quan"],eat:["🥢","Ăn uống"],shop:["🛍️","Mua sắm"],rest:["🛏️","Nghỉ ngơi"],ks:["🏨","Khách sạn"],tr:["🚄","Bay / tàu"]};
+const AT="杭州西湖湖滨亚朵酒店",GC="上海 北京西路55号 Green Court";
+const VIEWS=[["lt","📅","Lịch trình"],["dt","📝","Đặt trước"],["tt","🏨","Thông tin"],["cp","💰","Chi phí"],["ck","✅","Checklist"],["ly","💡","Lưu ý"]];
+
+const DAYS=[
+{d:25,w:"T6",wd:"Thứ Sáu",e:"🛶",d1:"#c9dcff",d2:"#fde8f1",city:"Hàng Châu",range:"02:50–21:00",title:"Đến Hàng Châu, thuyền và đạp xe Hồ Tây",stay:"Atour Hồ Tân (杭州西湖湖滨亚朵酒店)",cny:1036,
+notes:["Kích hoạt SIM/eSIM, kiểm tra Alipay + Didi ngay ở sân bay.","Bay đêm + 2 bé: nghỉ ở khách sạn 10:00–11:30.","Trời tối khoảng 17:00. Tối Giáng sinh khu Hồ Tân đông, giữ bé sát người."],items:[
+["02:50–06:50","tr","Bay CA708 (Air China) Hà Nội → Hàng Châu","Nội Bài T2 → Tiêu Sơn T4","杭州萧山国际机场 T4","Mã đặt chỗ: xem trong ứng dụng đặt vé. Bay 3 tiếng, cất cánh 02:50."],
+["06:50–07:50","tr","Hạ cánh, nhập cảnh, lấy hành lý","Sân bay Tiêu Sơn, nhà ga T4","杭州萧山国际机场 T4","Kích hoạt SIM/eSIM, kiểm tra Alipay + Didi chạy được trước khi ra khỏi sân bay. Lưu ý: sheet dự kiến hạ cánh 06:00, giờ bay thực tế là 06:50 → các mốc buổi sáng có thể lùi khoảng 30–50 phút."],
+["07:30–08:20","mv","Về khách sạn Atour Hồ Tân","Xe 7 chỗ hoặc 2 taxi",AT,"6 người + hành lý: cần xe 7 chỗ hoặc 2 taxi (~2 × ¥100).",180,"1 xe"],
+["08:20–08:45","ks","Gửi hành lý / check-in sớm (đã yêu cầu)","Atour Hồ Tân",AT,"Nếu chưa có phòng: gửi đồ, đi ăn sáng rồi quay lại."],
+["08:45–09:45","eat","Ăn sáng: Tri Vị Quán – hoành thánh tôm, há cảo, tiểu long bao","Tri Vị Quán, tổng điếm Hồ Tân","知味观·湖滨总店","Mở cửa 7:00; bữa sáng gọi ở tầng 1, ~¥20–35/người.",90,"3 người"],
+["10:00–11:30","rest","Nghỉ ngơi tại khách sạn","Atour Hồ Tân",AT,"Bay đêm + 2 bé → nghỉ để chiều đi khỏe."],
+["11:30–11:50","mv","Đi tới quán mì","Didi 7 chỗ","","Đi xe 7 chỗ cho nhanh; xe đạp để dành cho buổi chiều quanh hồ.",30,"1 xe"],
+["12:00–13:00","eat","Ăn trưa: mì Phương Lão Đại – mì lươn, 片儿川/拌川","Phương Lão Đại","方老大面馆","Rất đông, có thể chờ 30–45'. Có vài chi nhánh: kiểm tra đúng địa chỉ.",141,"3 người"],
+["13:00–13:20","mv","Ra bến thuyền Hồ Tây","Bến Hồ Tân","湖滨码头","",30,"1 xe"],
+["13:30–15:30","see","Thuyền Hồ Tây + lên đảo Tam Đàm Ấn Nguyệt","Tam Đàm Ấn Nguyệt","三潭印月","Thuyền đảo mở 08:00–17:00. ~¥55/người lớn; trẻ dưới 1,2 m giảm (tạm tính đủ giá).",165,"3 người"],
+["15:30–17:00","see","Đạp xe dọc Hồ Tây (Hồ Tân → Đoạn Kiều → đường Bắc Sơn), ngắm hoàng hôn","Bạch Đê, Đoạn Kiều, đường Bắc Sơn","断桥","Ở Chiết Giang xe đạp được chở 1 trẻ dưới 12 tuổi. Cần nhờ khách sạn tìm chỗ thuê xe có ghế trẻ em (xe chia sẻ thường không có). Trời tối khoảng 17:00. Dự phòng: đi bộ cùng cung đường ~2,5 km.",40,"2 xe"],
+["17:00–18:15","rest","Trả xe, về khách sạn nghỉ","Atour Hồ Tân",AT,""],
+["18:30–20:00","eat","Ăn tối: Tân Bạch Lộc – cánh gà trứng muối, sườn chua ngọt, cá vược nướng","Tân Bạch Lộc, Tây Hồ Ngân Thái","新白鹿·西湖银泰店","Bình dân, rất đông khách (~¥60/người). Lấy số trước trên Dianping.",360,"6 người"],
+["20:00–21:00","shop","Dạo Hồ Tân / in77 (tùy sức)","Hồ Tân – in77","湖滨银泰in77","Tối Giáng sinh khu này đông, giữ bé sát người."]]},
+{d:26,w:"T7",wd:"Thứ Bảy",e:"🏮",d1:"#ffd7b5",d2:"#fde1ec",city:"Hàng Châu",range:"07:45–21:20",title:"Phố cổ Hàng Châu, tối tiệc Cung Yến",stay:"Atour Hồ Tân",cny:3006,
+notes:["Thứ Bảy đông → đi sớm.","Buổi tối chia nhóm: 3 người đi Cung Yến; Tuấn + 2 bé ăn ở in77 và xem nhạc nước.","Nhạc nước Hồ Tây: tới trước 15 phút để có chỗ đứng gần hàng rào."],items:[
+["07:45–08:30","eat","Ăn sáng: Tân Phong tiểu cật – há cảo tôm, bánh bao thịt","Tân Phong tiểu cật, chi nhánh gần khách sạn","新丰小吃","Chuỗi điểm tâm bình dân của Hàng Châu (giá ước tính).",60,"3 người"],
+["08:30–09:15","mv","Đi tới bến Bảo Thiện Kiều","Bến Bảo Thiện Kiều","宝善桥","Thứ Bảy → nên đi sớm.",30,"1 xe"],
+["09:15–10:00","see","Đi thuyền kênh tới Mai Hoa Biểu (ngõ Ngũ Liễu)","Bến thuyền Bảo Thiện Kiều → Mai Hoa Biểu","宝善桥码头","Giá ¥6/người.",36,"6 người"],
+["10:00–12:00","see","Dạo phố cổ: ngõ Đậu Hủ Nhị Kiều, ngõ Ngũ Liễu, ngõ Cát Tường, nhà cũ Hồ Tuyết Nham","Phố cổ Hàng Châu","胡雪岩故居","Vé nhà cũ Hồ Tuyết Nham ~¥15/người.",90,"6 người"],
+["12:00–13:30","eat","Ăn trưa: ăn vặt chợ cũ Đại Mã Lộng","Đại Mã Lộng","大马弄","Đồ ăn đường phố: bánh bao, vịt kho, bánh rán… (giá ước tính).",300,"6 người"],
+["13:30–15:30","see","Ngõ Thập Ngũ Khuê – ngõ Hiểu Hà → Cổ Lâu → tiệm sách Nam Tống (cafe) → ngõ Đại Tỉnh → phố Hà Phường","Thập Ngũ Khuê, Cổ Lâu, Hà Phường","十五奎巷","Nghỉ chân ở tiệm sách Nam Tống (đồ uống ~¥35/người).",210,"6 người"],
+["15:30–17:00","rest","Về khách sạn nghỉ","Metro từ ga Quảng trường Ngô Sơn (吴山广场) hoặc Didi",AT,"",30,"1 xe"],
+["17:30–17:50","mv","Đi Cung Yến","Didi 7 chỗ","","",30,"1 xe","Nhóm Cung Yến"],
+["18:00–21:00","eat","Ăn tối: Cung Yến – tiệc cung đình kèm biểu diễn","Cung Yến, 上城区曙光路122号","宫宴 上城区曙光路122号","Đặt qua WeChat mini-app 宫宴, mở bán ~14 ngày trước lúc 11:00 giờ TQ (≈ 12/12). Đặt cọc ¥100/vé.",2100,"3 người","Nhóm Cung Yến"],
+["17:00–19:00","eat","Ăn tối ở khu in77","Đi bộ từ khách sạn","湖滨银泰in77","",90,"3 người","Tuấn + 2 bé"],
+["19:15–19:45","see","Xem nhạc nước Hồ Tây ở công viên Hồ Tân","Công viên Hồ Tân","","Thứ Bảy rất đông nên tới trước 15 phút để có chỗ đứng gần hàng rào.",null,"","Tuấn + 2 bé"],
+["19:45–20:45","shop","Dạo phố đi bộ Hồ Tân lên đèn, ăn kem rồi về khách sạn","Hồ Tân","","",null,"","Tuấn + 2 bé"],
+["21:00–21:20","mv","Về khách sạn Atour Hồ Tân","Atour Hồ Tân",AT,"",30,"1 xe"]]},
+{d:27,w:"CN",wd:"Chủ Nhật",e:"🌉",d1:"#bfe7dc",d2:"#e7e0ff",city:"Ô Trấn",range:"07:00–20:30",title:"Một ngày ở Ô Trấn – khu Tây Sạ",stay:"Atour Hồ Tân",cny:2725,
+notes:["Chủ Nhật đông → đi sớm.","Thuê xe trọn ngày khứ hồi (~¥900–1.000) thường tiện hơn gọi 2 chuyến lẻ.","Kiểm tra quán Mặc Mặc nằm khu Tây Sạ hay Đông Sạ trước khi đi."],items:[
+["07:00–07:45","eat","Ăn sáng nhanh gần khách sạn","Tri Vị Quán, 上城区仁和路83号","知味观·湖滨总店","",75,"3 người"],
+["08:00–09:30","mv","Đi Ô Trấn (khu Tây Sạ)","Ô Trấn – Tây Sạ","乌镇西栅景区","Chủ Nhật đông → đi sớm. Thuê xe trọn ngày khứ hồi (~¥900–1.000) thường tiện hơn gọi 2 chuyến lẻ.",400,"1 xe"],
+["09:30–12:00","see","Tham quan, chụp ảnh; tùy chọn thuê Hán phục","Ô Trấn – Tây Sạ","乌镇西栅景区","Vé ~¥150/người. Hán phục ~¥100–200/bộ (chưa tính).",900,"6 người"],
+["12:00–13:30","eat","Ăn trưa: Nhà của Mặc Mặc – cơm nhà Giang Nam (khoai môn xào tương, lẩu gà, canh cá ngạnh đậu phụ)","Mặc Mặc Đích Gia (67号民宿)","默默的家 乌镇","Kiểm tra quán nằm khu Tây Sạ hay Đông Sạ trước khi đi (giá ước tính).",480,"6 người"],
+["13:30–16:30","see","Dạo, chụp ảnh, ngồi cafe ven kênh","Ô Trấn – Tây Sạ","乌镇西栅景区","Đồ uống ước tính ~¥35/người.",210,"6 người"],
+["16:30–17:30","shop","Ngắm Ô Trấn lên đèn; mua vịt om Cẩm Ký mang về","Vịt om Cẩm Ký","锦记酱鸭卤味店 乌镇","Chỉ bán mang về. Tạm tính 2 con (giá ước tính).",160,"2 con"],
+["17:30–19:00","mv","Về Hàng Châu","Didi 7 chỗ / xe thuê",AT,"",400,"1 xe"],
+["19:15–20:30","eat","Ăn tối tại khách sạn: vịt om + mua thêm cơm, rau","Siêu thị/quán gần khách sạn","","Mua thêm món ăn kèm (ước tính).",100,"1"]]},
+{d:28,w:"T2",wd:"Thứ Hai",e:"🚄",d1:"#c6d4ff",d2:"#ffe0c8",city:"Thượng Hải",range:"07:30–21:20",title:"Tàu sang Thượng Hải, trà chiều Bến Thượng Hải, Dự Viên lên đèn",stay:"Green Court Residence People's Square",cny:2325,
+notes:["Có mặt ở ga Hàng Châu Đông trước giờ tàu 45–60'.","Vé tàu G mở bán ~15 ngày trước (≈ 13/12).","TOR Lutai nên đặt bàn trước. Hoàng hôn khoảng 17:00."],items:[
+["07:30–08:30","eat","Ăn sáng gần khách sạn","Tri Vị Quán","知味观·湖滨总店","",75,"3 người"],
+["08:30–09:30","ks","Thu dọn, trả phòng","Atour Hồ Tân",AT,""],
+["09:30–10:00","mv","Ra ga Hàng Châu Đông","Ga Hàng Châu Đông, Đông Quảng trường","杭州东站 东广场","Có mặt ở ga trước giờ tàu 45–60'.",50,"1 xe"],
+["~10:40–11:45","tr","Tàu cao tốc Hàng Châu Đông → Thượng Hải Nam","Ga Thượng Hải Nam","上海南站","Tàu G, hạng 2. Vé mở bán ~15 ngày trước (≈ 13/12). ~¥80/người lớn; 2 bé (6–14 tuổi) vé trẻ em ~50% → tạm tính 5 vé đủ giá.",400,"5 vé"],
+["11:45–12:30","mv","Về khách sạn Green Court Residence","55 Beijing Xi Rd, Hoàng Phố",GC,"Mang hành lý → Didi tiện hơn.",60,"1 xe"],
+["12:30–13:30","eat","Ăn trưa: Giai Gia Thang Bao – bánh bao súp","Phố Hoàng Hà, cạnh khách sạn","佳家汤包 黄河路","Phố ẩm thực Hoàng Hà ngay cạnh khách sạn (giá ước tính).",240,"6 người"],
+["13:30–14:30","ks","Nhận phòng, nghỉ","Green Court Residence",GC,""],
+["14:30–15:00","mv","Ra Bến Thượng Hải","Didi","外滩","",30,"1 xe"],
+["15:00–16:30","eat","Trà chiều + check-in view Bến Thượng Hải – Phố Đông","TOR Lutai Restaurant, tầng 9, 中山东一路1号","TOR外滩一号·露台餐厅","Giá có thể khá cao (ước tính ~¥150/người); nên đặt bàn trước.",900,"6 người"],
+["16:30–18:00","see","Dạo Bến Thượng Hải, ngắm lên đèn","Bến Thượng Hải","外滩","Hoàng hôn khoảng 17:00."],
+["18:00–19:30","eat","Ăn tối: Tạ Tam Bảo – mì cua, bánh bao cua lông","Tạ Tam Bảo, 天津路114-3号","谢三宝 天津路114-3号","Mì cua ~350.000 đ/bát cho 2 người + bánh bao (ước tính).",540,"6 người"],
+["19:30–20:00","see","Đi bộ sang Dự Viên và Miếu Thành Hoàng","Khu Dự Viên","豫园",""],
+["20:00–21:00","shop","Dạo khu chợ Dự Viên lên đèn (chỉ khu bên ngoài)","Khu thương mại Dự Viên","豫园商城","Khu chợ bên ngoài miễn phí. Mua quà ở đây rẻ hơn phố đi bộ Nam Kinh."],
+["21:00–21:20","mv","Về khách sạn Green Court Residence","Green Court Residence",GC,"",30,"1 xe"]]},
+{d:29,w:"T3",wd:"Thứ Ba",e:"🛍️",d1:"#f6c6dc",d2:"#dcd3ff",city:"Thượng Hải",range:"08:00–21:20",title:"Hoài Hải, Vũ Khang, An Phúc, tối Tân Thiên Địa",stay:"Green Court Residence People's Square",cny:1755,
+notes:["Kiểm tra giờ mở cửa Haus Nowhere trước khi đi.","Mì Hàn Tường bát to, 2 người ăn chung 1 bát được.","Din Tai Fung hợp với trẻ em."],items:[
+["08:00–09:00","eat","Ăn sáng: Tiểu Dương Sinh Tiên – bánh bao chiên","Phố Hoàng Hà, đi bộ","小杨生煎 黄河路","",90,"3 người"],
+["09:00–10:00","rest","Dạo Nam Kinh Tây / nghỉ ở khách sạn","Green Court Residence",GC,""],
+["10:00–11:30","shop","Haus Nowhere (Gentle Monster) – chụp ảnh, ngắm đồ","800 Hoài Hải Trung, Didi ~3,5 km","淮海中路800号","Kiểm tra giờ mở cửa trước.",25,"1 xe"],
+["11:30–12:30","see","Chụp ảnh Vũ Khang đại lầu","Didi ~3 km","武康大楼","",25,"1 xe"],
+["12:30–13:30","eat","Ăn trưa: mì Hàn Tường bổn bang","HanxiangBenbang, đường Hoài Hải","","Bát to, 2 người ăn chung 1 bát được.",270,"6 người"],
+["13:30–15:00","see","Dạo đường Vũ Khang và An Phúc","Đường An Phúc, đi bộ","安福路",""],
+["15:00–16:00","eat","Cafe 13 De Marzo + ghé Harmay (tùy chọn)","安福路322号","安福路322号","Đồ uống ~¥50/người (ước tính).",300,"6 người"],
+["16:00–17:30","rest","Về khách sạn nghỉ","Didi",GC,"",35,"1 xe"],
+["18:00–18:20","mv","Đi Tân Thiên Địa","Didi ~2,5 km","新天地","",25,"1 xe"],
+["18:30–20:00","eat","Ăn tối: Din Tai Fung (Đỉnh Thái Phong)","Tân Thiên Địa","鼎泰丰 新天地","Hợp với trẻ em.",720,"6 người"],
+["20:00–21:00","shop","Dạo Tân Thiên Địa, ăn kem Venchi","Tân Thiên Địa","新天地","Kem ~¥40/người (ước tính).",240,"6 người"],
+["21:00–21:20","mv","Về khách sạn","Didi",GC,"",25,"1 xe"]]},
+{d:30,w:"T4",wd:"Thứ Tư",e:"🏰",d1:"#ffd1e0",d2:"#c9dcff",city:"Thượng Hải",range:"07:00–22:00",title:"Chia 2 nhóm: Disneyland và dạo thành phố",stay:"Green Court Residence People's Square",
+groups:[{name:"Nhóm Disneyland",desc:"Cả ngày ở công viên, xem pháo hoa",cny:2967,notes:["Tới trước giờ mở cửa; xem giờ trong app Shanghai Disney Resort.","Bé 12 tuổi tính vé người lớn. Giá vé thay đổi theo ngày; chưa gồm Premier Access.","Giá Didi sau pháo hoa thường cao hơn."],items:[
+["07:00–07:30","eat","Ăn sáng nhanh (tiệm bánh / cửa hàng tiện lợi)","Gần khách sạn, đi bộ","","",60,"3 người"],
+["07:30–08:15","mv","Đi Shanghai Disneyland","Didi 4 chỗ, ~40 km","上海迪士尼乐园","Tới trước giờ mở cửa; xem giờ trong app Shanghai Disney Resort.",200,"1 xe"],
+["08:30–21:00","see","Cả ngày ở Disneyland – vé người lớn","Shanghai Disneyland","上海迪士尼乐园","Bé 12 tuổi tính vé người lớn. Giá thay đổi theo ngày; chưa gồm Premier Access.",1198,"2 vé × ¥599"],
+["Cả ngày","see","Vé trẻ em (bé 7 tuổi)","Shanghai Disneyland","","Giá xác nhận theo ngày đi.",449,"1 vé"],
+["12:00–13:00","eat","Ăn trưa trong công viên","Shanghai Disneyland","","Ước tính.",300,"3 người"],
+["Cả ngày","eat","Đồ ăn vặt, nước uống","Shanghai Disneyland","","Ước tính.",150,"3 người"],
+["18:00–19:00","eat","Ăn tối trong công viên / Disneytown","Shanghai Disneyland","","Ở lại xem pháo hoa (xem giờ trong app). Cuối buổi rất đông.",360,"3 người"],
+["21:00–22:00","mv","Về khách sạn Green Court Residence","Didi 4 chỗ",GC,"Giá sau pháo hoa thường cao hơn.",250,"1 xe"]]},
+{name:"Nhóm thành phố",desc:"Bảo tàng, chùa Tĩnh An, Điền Tử Phường",cny:760,calc:true,notes:["Bảo tàng Lịch sử Tự nhiên: mở T3–CN 09:00–17:00, vào cửa cuối 16:00, đóng thứ Hai. Đặt vé trước bằng tên thật qua WeChat.","Sheet đang để bữa sáng 0 người – cần cập nhật."],items:[
+["08:30–09:15","eat","Ăn sáng muộn: Tiểu Dương Sinh Tiên","Phố Hoàng Hà, đi bộ","小杨生煎 黄河路","Sheet đang để số lượng 0 người.",0,"0 người"],
+["09:15–09:40","mv","Đi bộ dọc đường Bắc Kinh Tây (~1,5–2 km) hoặc Didi","Bảo tàng cùng đường với khách sạn","",""],
+["09:40–12:30","see","Bảo tàng Lịch sử Tự nhiên Thượng Hải (khủng long, động vật)","静安区北京西路510号","上海自然博物馆","Hợp với bé 12 tuổi. Mở T3–CN 09:00–17:00, vào cửa cuối 16:00, đóng thứ Hai. Đặt vé trước bằng tên thật qua WeChat mini-program.",90,"3 người"],
+["12:30–13:30","eat","Ăn trưa: Vương Gia Sa – há cảo cua, mì, bánh bao Thượng Hải","Đường Nam Kinh Tây","王家沙 南京西路","",150,"3 người"],
+["13:30–14:45","see","Chùa Tĩnh An","Metro tuyến 2 hoặc Didi","静安寺","Vé ~¥50 (ước tính, kiểm tra tại chỗ).",150,"3 người"],
+["14:45–15:15","mv","Đi Điền Tử Phường","Didi ~5 km hoặc Metro tuyến 9 tới 打浦桥","田子坊","",25,"1 xe"],
+["15:15–17:30","shop","Dạo ngõ Điền Tử Phường, tiệm thủ công, cafe","Điền Tử Phường","田子坊","Vào cửa miễn phí; đồ uống ~¥35/người (ước tính).",105,"3 người"],
+["17:30–19:00","eat","Ăn tối tại TTTM Nhật Nguyệt Quang (cạnh Điền Tử Phường)","Trên ga metro 打浦桥","日月光中心 打浦桥","Nhiều nhà hàng để chọn (giá ước tính).",240,"3 người"]]}]},
+{d:31,w:"T5",wd:"Thứ Năm",e:"✈️",d1:"#e2d6ff",d2:"#ffe6cf",city:"Thượng Hải → Hà Nội",range:"14:05–16:55",title:"Trả phòng, bay về Hà Nội",stay:"Green Court Residence: đặt 28/12 – 31/12 (3 đêm)",
+notes:["Chuyến CA755 cất cánh 14:05 từ sân bay Phố Đông (PVG) nhà ga T2, không phải Hồng Kiều.","Nên có mặt ở sân bay sớm vì là chuyến quốc tế (gợi ý chung: trước khoảng 2–3 tiếng).","Có thể làm thủ tục trực tuyến trong ứng dụng đặt vé."],items:[
+["Sáng","ks","Thu dọn, trả phòng Green Court Residence","55 Beijing Xi Rd, Hoàng Phố",GC,"Đặt phòng 28/12 – 31/12 (3 đêm). Sheet chưa có giờ ra sân bay."],
+["14:05–16:55","tr","Bay CA755 (Air China) Thượng Hải → Hà Nội","Phố Đông T2 → Nội Bài T2","上海浦东国际机场 T2","Mã đặt chỗ: xem trong ứng dụng đặt vé. Bay 3g50p."]]},
+{d:1,m:1,w:"T6",wd:"Thứ Sáu",e:"🏠",d1:"#d6f0e2",d2:"#e2d6ff",city:"Hà Nội",range:"",title:"Cần xác nhận: còn ai ở lại tới 01/01?",stay:"",empty:"Ảnh đặt chỗ cho thấy cả 2 mã đặt chỗ đều bay về chuyến CA755 ngày 31/12. Sheet cũ ghi 2 người lớn + bé 12 tuổi ở thêm 1 đêm và về ngày 01/01 – cần xác nhận lại."}
+];
+DAYS.forEach((x,i)=>{x.i=i;x.m=x.m||12;x.y=x.m===1?2027:2026;x.key=String(x.d).padStart(2,"0")+"/"+String(x.m).padStart(2,"0")});
+
+const TODO=[
+{id:"t1",date:"25/12",t:"Xe 7 chỗ đón sân bay Tiêu Sơn",dl:"2026-12-24",dlt:"Trước 25/12",n:"6 người + hành lý: cần xe 7 chỗ hoặc 2 taxi (~2 × ¥100), đón khoảng 07:30.",s:"todo"},
+{id:"t2",date:"25/12",t:"Check-in sớm Atour Hồ Tân",dl:"2026-12-24",dlt:"Trước 25/12",n:"Sheet ghi “đã yêu cầu”. Nếu chưa có phòng: gửi đồ, đi ăn sáng rồi quay lại.",s:"book"},
+{id:"t3",date:"25/12",t:"Thuê xe đạp có ghế trẻ em quanh Hồ Tây",dl:"2026-12-24",dlt:"Trước 25/12",n:"Nhờ khách sạn tìm chỗ thuê (xe chia sẻ thường không có). Dự phòng: đi bộ ~2,5 km.",s:"todo"},
+{id:"t4",date:"25/12",t:"Lấy số Tân Bạch Lộc trên Dianping",dl:"2026-12-25",dlt:"Chiều 25/12",n:"Quán rất đông, ăn tối 18:30.",s:"todo"},
+{id:"t5",date:"26/12",t:"Đặt tiệc Cung Yến (宫宴)",dl:"2026-12-12",dlt:"≈ 12/12, 11:00 giờ TQ",n:"Đặt qua WeChat mini-app 宫宴, mở bán ~14 ngày trước. Đặt cọc ¥100/vé. 3 người.",s:"todo"},
+{id:"t6",date:"27/12",t:"Thuê xe trọn ngày đi Ô Trấn",dl:"2026-12-26",dlt:"Trước 27/12",n:"Khứ hồi ~¥900–1.000, thường tiện hơn gọi 2 chuyến lẻ. Đi lúc 08:00.",s:"todo"},
+{id:"t7",date:"28/12",t:"Vé tàu G Hàng Châu Đông → Thượng Hải Nam",dl:"2026-12-13",dlt:"≈ 13/12 mở bán",n:"Hạng 2, chuyến ~10:40. ~¥80/người lớn; trẻ 6–14 tuổi ~50%.",s:"todo"},
+{id:"t8",date:"28/12",t:"Đặt bàn TOR Lutai Restaurant (trà chiều)",dl:"2026-12-27",dlt:"Trước 28/12",n:"Tầng 9, 中山东一路1号. Khung 15:00–16:30, 6 người.",s:"todo"},
+{id:"t9",date:"30/12",t:"Vé Shanghai Disneyland",dl:"2026-12-29",dlt:"Trước 30/12",n:"Bé 12 tuổi vé người lớn, bé 7 tuổi vé trẻ em. Giá theo ngày. Cài app Shanghai Disney Resort.",s:"todo"},
+{id:"t10",date:"30/12",t:"Vé Bảo tàng Lịch sử Tự nhiên Thượng Hải",dl:"2026-12-29",dlt:"Trước 30/12",n:"Đặt trước bằng tên thật qua WeChat mini-program. 3 người.",s:"todo"}];
+const CHECK=[["Làm thủ tục trực tuyến CA708 và CA755","Mã đặt chỗ trong ứng dụng đặt vé"],["SIM / eSIM Trung Quốc","Kích hoạt ngay khi hạ cánh"],["Alipay đã liên kết thẻ","Trả tiền ăn, vé, Didi"],["Didi","Gọi xe 7 chỗ cho 6 người"],["WeChat","Đặt Cung Yến, vé bảo tàng"],["Dianping (大众点评)","Lấy số quán Tân Bạch Lộc"],["Amap (高德地图)","Tìm đường, dán tên tiếng Trung"],["App Shanghai Disney Resort","Giờ mở cửa, pháo hoa"],["Hộ chiếu + visa Trung Quốc","Sheet có tab Visa TQ"],["Ảnh chụp địa chỉ 2 khách sạn bằng tiếng Trung","Đưa tài xế xem"]];
+const TIPS=[
+["🚕","Di chuyển","Hàng Châu","6 người + hành lý: cần xe 7 chỗ hoặc 2 taxi."],
+["🚕","Di chuyển","27/12","Đi Ô Trấn: thuê xe trọn ngày khứ hồi (~¥900–1.000) tiện hơn gọi 2 chuyến lẻ."],
+["🚕","Di chuyển","28/12","Có mặt ở ga Hàng Châu Đông trước giờ tàu 45–60'. Mang hành lý thì gọi Didi về khách sạn."],
+["🚕","Di chuyển","30/12","Giá Didi sau pháo hoa Disney thường cao hơn."],
+["👶","Trẻ em","25/12","Ở Chiết Giang xe đạp được chở 1 trẻ dưới 12 tuổi; cần xe có ghế trẻ em."],
+["👶","Trẻ em","25/12","Thuyền đảo Tam Đàm Ấn Nguyệt: trẻ dưới 1,2 m được giảm."],
+["👶","Trẻ em","28/12","Tàu cao tốc: trẻ 6–14 tuổi vé trẻ em ~50%."],
+["👶","Trẻ em","30/12","Disneyland: bé 12 tuổi tính vé người lớn."],
+["👶","Trẻ em","25/12","Tối Giáng sinh khu Hồ Tân đông, giữ bé sát người."],
+["🥢","Ăn uống","25/12","Tri Vị Quán mở cửa 7:00; bữa sáng gọi ở tầng 1, ~¥20–35/người."],
+["🥢","Ăn uống","25/12","Mì Phương Lão Đại rất đông, có thể chờ 30–45'; có vài chi nhánh, kiểm tra đúng địa chỉ."],
+["🥢","Ăn uống","25/12","Tân Bạch Lộc: lấy số trước trên Dianping."],
+["🥢","Ăn uống","27/12","Vịt om Cẩm Ký chỉ bán mang về."],
+["🥢","Ăn uống","29/12","Mì Hàn Tường bát to, 2 người ăn chung 1 bát được."],
+["🕔","Giờ giấc","Chung","Cuối tháng 12 trời tối khoảng 17:00."],
+["🕔","Giờ giấc","25/12","Thuyền đảo Hồ Tây mở 08:00–17:00."],
+["🕔","Giờ giấc","26/12","Nhạc nước Hồ Tây 19:15: tới trước 15 phút để có chỗ đứng gần hàng rào."],
+["🕔","Giờ giấc","30/12","Bảo tàng Lịch sử Tự nhiên mở T3–CN 09:00–17:00, vào cửa cuối 16:00, đóng thứ Hai."],
+["🛍️","Mua sắm","28/12","Mua quà ở khu chợ Dự Viên rẻ hơn phố đi bộ Nam Kinh."]];
+
+const WX={"25/12":["Hàng Châu",2.1,10.5,-4.7,13.8,5,1,"17:05"],"26/12":["Hàng Châu",1.5,10.4,-4.2,14.4,3,0,"17:06"],"27/12":["Ô Trấn",0.4,9.4,-3.6,12.8,1,0,"17:04"],"28/12":["Thượng Hải",1.1,9.3,-5.9,14.9,1,0,"16:59"],"29/12":["Thượng Hải",2.2,10.9,-3.1,17.4,2,1,"17:00"],"30/12":["Thượng Hải",2.4,9.5,-6.4,14,2,2,"17:00"],"31/12":["Thượng Hải",0.6,8.4,-7.8,13.4,0,1,"17:01"],"01/01":["Thượng Hải",0.3,9.3,-7.6,16.1,1,0,"17:02"]};
+const wIco=w=>w[5]>=4?"🌦️":w[5]>=2?"⛅":"🌤️";
+const t1=v=>v.toLocaleString("vi-VN",{maximumFractionDigits:1}).replace("-","−");
+const t0=v=>String(Math.round(v)).replace("-","−");
+const $=id=>document.getElementById(id);
+let view=ls.get("view","lt"),day=0,cat="all",grp=ls.get("grp",0),done=ls.get("done",{}),st=ls.get("st",{}),chk=ls.get("chk",{}),tf="all",tipf="all";
+const today=new Date(),tk=String(today.getDate()).padStart(2,"0")+"/"+String(today.getMonth()+1).padStart(2,"0");
+const ti=DAYS.findIndex(x=>x.key===tk&&x.y===today.getFullYear());
+day=ti>=0?ti:Math.min(ls.get("day",0),DAYS.length-1);
+
+/* theme */
+function setTheme(t){const r=document.documentElement;if(t==="auto"){r.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}else r.dataset.theme=t;
+document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===t));ls.set("theme",t)}
+setTheme(ls.get("theme","auto"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(ls.get("theme","auto")==="auto")setTheme("auto")});
+
+/* stats */
+function stats(){
+  const start=new Date(2026,11,25),end=new Date(2027,0,1,23,59),now=new Date();
+  if(now<start){const n=Math.ceil((start-now)/864e5);$("cdV").textContent="Còn "+n+" ngày";$("cdS").textContent="Bay ngày 25/12 · 6 người"}
+  else if(now<=end){$("cdV").textContent="Ngày "+(Math.floor((now-start)/864e5)+1)+"/8";$("cdS").textContent="Đang đi chơi 🎉"}
+  else{$("cdV").textContent="Đã về nhà";$("cdS").textContent="8 ngày 7 đêm"}
+  const open=TODO.filter(t=>(st[t.id]||t.s)==="todo");
+  const urg=open.filter(t=>(new Date(t.dl)-now)/864e5<=14);
+  $("remV").innerHTML=urg.length?`<span class="urg">${urg.length} gấp</span>${open.length} việc`:`${open.length} việc`;
+  $("remS").textContent=urg.length?urg.sort((a,b)=>a.dl.localeCompare(b.dl))[0].t:(open.length?"Chưa đặt":"Đã xong hết");
+}
+
+/* tabs */
+function tabs(){
+  const n=TODO.filter(t=>(st[t.id]||t.s)==="todo").length,c=CHECK.length-Object.values(chk).filter(Boolean).length;
+  const badge={dt:n,ck:c};
+  $("vtabs").innerHTML=VIEWS.map(v=>`<button class="view-btn v-${v[0]}" role="tab" data-v="${v[0]}" aria-selected="${v[0]===view}">${v[1]} ${v[2]}${badge[v[0]]?`<span class="badge">${badge[v[0]]}</span>`:""}</button>`).join("");
+  $("sheetGrid").innerHTML=VIEWS.map(v=>`<button class="v-${v[0]}" data-v="${v[0]}">${v[1]} ${v[2]}</button>`).join("");
+  document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+view));
+  $("fabIco").textContent=VIEWS.find(v=>v[0]===view)[1];
+}
+function go(v,scroll){view=v;ls.set("view",v);tabs();$("sheet").classList.remove("on");if(scroll)$("v-"+v).scrollIntoView({behavior:"smooth"})}
+
+/* itinerary */
+function curItems(D){if(D.groups)return D.groups[grp].items;return D.items||[]}
+function card(x,i){
+  const [t,c,a,p,zh,n,cost,q,g]=x,id=day+"-"+(D().groups?grp+"-":"")+i,isDone=!!done[id];
+  return `<li class="card cat-${c} folded${isDone?" done":""}" style="--i:${i}" data-id="${id}">
+  <div class="time">${esc(t)}</div><div class="body">
+  <div class="fold-head" role="button" tabindex="0" aria-expanded="false"><div class="fh-t"><h3>${esc(a)}</h3><span class="tag">${CAT[c][0]} ${CAT[c][1]}</span>${g?`<span class="tag grp">👥 ${esc(g)}</span>`:""}</div><span class="fh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+  <p class="sum">📍 ${esc(p)}</p>
+  <div class="full">
+  ${zh?`<div class="zhbox"><b>🗣️ Tên tiếng Trung (đưa tài xế / dán vào app)</b><span class="zh">${esc(zh)}</span></div>`:""}
+  ${n?`<p class="how"><b>Ghi chú: </b>${esc(n)}</p>`:""}
+  <div class="acts">${cost!=null&&cost!==""?`<span class="price">¥${fmt(cost)} <span>· ${esc(q)} · ${fmt(cost*R)} đ</span></span>`:""}
+  ${zh?`<a class="btn" href="https://uri.amap.com/search?keyword=${encodeURIComponent(zh)}" target="_blank" rel="noopener"><i>🗺️</i>Bản đồ</a><button class="btn" data-copy="${esc(zh)}"><i>📋</i>Copy tên TQ</button>`:""}</div>
+  <label class="tick"><input type="checkbox" data-done="${id}" ${isDone?"checked":""}>Đã làm xong</label>
+  </div></div></li>`;
+}
+const D=()=>DAYS[day];
+function renderDay(){
+  const x=D();
+  $("days").innerHTML=DAYS.map(d=>`<button class="day-btn${d.i===ti?" today":""}" data-day="${d.i}" aria-pressed="${d.i===day}"><span class="w">${d.w}</span><span class="n">${d.d}</span><span class="e">${wIco(WX[d.key])}</span><span class="tp">${t0(WX[d.key][1])}–${t0(WX[d.key][2])}°</span></button>`).join("");
+  document.querySelector(`[data-day="${day}"]`).scrollIntoView({inline:"center",block:"nearest"});
+  const sec=$("v-lt");sec.style.setProperty("--d1",x.d1);sec.style.setProperty("--d2",x.d2);
+  $("cap").textContent="📍 "+x.key+" · "+x.title;
+  $("dayHead").innerHTML=`<div class="dh-card"><div class="dh-date"><span class="mm">Th ${x.m}</span><span class="dd">${x.d}</span><span class="wd">${x.wd}</span></div><div class="dh-main"><div class="dh-kick"><span>Ngày ${day+1}/8</span>${x.range?`<span>${x.range}</span>`:""}<span>📍 ${esc(x.city)}</span><span>${wIco(WX[x.key])} ${t0(WX[x.key][1])}°–${t0(WX[x.key][2])}°C</span></div><h2>${esc(x.title)}</h2>${x.stay?`<div class="dh-stay">🏨 ${esc(x.stay)}</div>`:""}</div></div>`;
+  const w=WX[x.key];
+  $("wxBox").innerHTML=`<div class="wx"><div class="wx-ic">${wIco(w)}</div><div><b>Thời tiết ngày ${x.key} các năm trước · ${esc(w[0])}</b><div class="wx-t">${t0(w[1])}° – ${t0(w[2])}°C</div><div class="muted">Trung bình 2015–2025 · lạnh nhất ${t1(w[3])}° · ấm nhất ${t1(w[4])}°<br>Có mưa ${w[5]}/11 năm · có tuyết ${w[6]}/11 năm · mặt trời lặn ~${w[7]}</div></div></div>`;
+  $("optBox").innerHTML=x.groups?`<div class="options">${x.groups.map((g,i)=>`<button class="opt" data-grp="${i}" aria-pressed="${i===grp}"><h3>${i?"🏙️":"🏰"} ${esc(g.name)}</h3><p>${esc(g.desc)}</p></button>`).join("")}</div>`:"";
+  const notes=x.groups?x.groups[grp].notes:x.notes;
+  $("dayNote").innerHTML=notes?`<div class="day-note"><span class="ico">💡</span><div><b>Lưu ý trong ngày</b><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div></div>`:"";
+  const items=curItems(x);
+  $("expandAll").style.display=items.length?"":"none";
+  const cats=[...new Set(items.map(i=>i[1]))];
+  if(cat!=="all"&&!cats.includes(cat))cat="all";
+  $("catBar").innerHTML=items.length?`<button class="chip" data-cat="all" aria-pressed="${cat==="all"}">Tất cả (${items.length})</button>`+cats.map(c=>`<button class="chip cat-${c}" data-cat="${c}" aria-pressed="${cat===c}">${CAT[c][0]} ${CAT[c][1]}</button>`).join(""):"";
+  $("timeline").innerHTML=x.empty?`<li class="empty">${esc(x.empty)}</li>`:items.map((it,i)=>[it,i]).filter(([it])=>cat==="all"||it[1]===cat).map(([it,i])=>card(it,i)).join("");
+  let tot=null,lab="Chi phí tạm tính trong ngày";
+  if(x.groups){tot=x.groups[grp].cny;if(x.groups[grp].calc)lab="Chi phí nhóm (cộng từ các dòng)"}else if(x.cny)tot=x.cny;
+  $("dayTot").innerHTML=tot!=null?`<div class="daytot"><span>${lab}</span><b>¥${fmt(tot)} · ${fmt(tot*R)} đ</b></div>`:"";
+  $("expandAll").textContent="Mở hết chi tiết";
+  ls.set("day",day);
+}
+
+/* bookings */
+function renderTodo(){
+  const S=t=>st[t.id]||t.s,cnt=k=>TODO.filter(t=>k==="all"||S(t)===k).length;
+  $("todoFilter").innerHTML=[["all","Tất cả"],["todo","Chưa làm"],["book","Đã đặt"],["done","Xong"]].map(f=>`<button class="chip" data-tf="${f[0]}" aria-pressed="${tf===f[0]}">${f[1]} (${cnt(f[0])})</button>`).join("");
+  const now=new Date();
+  $("todoList").innerHTML=TODO.filter(t=>tf==="all"||S(t)===tf).map(t=>{const s=S(t),late=s==="todo"&&(new Date(t.dl)-now)/864e5<=14;
+  return `<li data-s="${s}"><span class="dchip" style="background:var(--accent-soft);color:var(--accent)">📅 ${t.date}</span><h3>${esc(t.t)}</h3>
+  <div class="status" role="group">${[["todo","Chưa làm"],["book","Đã đặt"],["done","Xong"]].map(b=>`<button class="s-${b[0]}" data-st="${t.id}" data-sv="${b[0]}" aria-pressed="${s===b[0]}">${b[1]}</button>`).join("")}</div>
+  <div style="margin-top:8px"><span class="dchip${late?" dl":""}">Hạn: ${esc(t.dlt)}</span></div><p>${esc(t.n)}</p></li>`}).join("");
+}
+
+/* info */
+function renderInfo(){
+  $("wxTable").innerHTML=`<thead><tr><th>Ngày</th><th>Nơi</th><th class="n">Nhiệt độ</th><th class="n">Mưa</th></tr></thead><tbody>${DAYS.map(d=>{const w=WX[d.key];return `<tr><td>${wIco(w)} ${d.key}</td><td>${esc(w[0])}</td><td class="n">${t0(w[1])}–${t0(w[2])}°C</td><td class="n">${w[5]}/11 năm</td></tr>`}).join("")}</tbody>`;
+  const H=[["Atour Hồ Tân, Hàng Châu","25/12 – 28/12 · 3 đêm","杭州西湖湖滨亚朵酒店","杭州 中河中路228号 (Jingjin Mansion)","#1a9a8e"],
+  ["Green Court Residence People's Square, Thượng Hải","28/12 – 31/12 · 3 đêm","","黄浦区 北京西路55号","#2f7fd1"]];
+  $("hotels").innerHTML=H.map(h=>`<div class="panel hotel" style="--pc:${h[4]}"><h3>${esc(h[1])}</h3><h4>${esc(h[0])}</h4><div class="addr">${esc(h[3])}</div><div class="acts"><button class="btn" data-copy="${esc(h[3])}"><i>📋</i>Copy địa chỉ</button><a class="btn" href="https://uri.amap.com/search?keyword=${encodeURIComponent(h[3])}" target="_blank" rel="noopener"><i>🗺️</i>Bản đồ</a></div><p class="muted" style="margin:8px 0 0">Giá phòng, mã đặt phòng: [....] (sheet chưa ghi).</p></div>`).join("");
+}
+
+/* costs */
+function renderCosts(){
+  const rows=[];let all={};
+  DAYS.forEach(d=>{if(d.groups)d.groups.forEach(g=>rows.push([d.key+(g.name.includes("Disney")?" 🏰":" 🏙️"),g.cny,g.calc]));else if(d.cny)rows.push([d.key,d.cny])});
+  DAYS.forEach(d=>(d.groups?d.groups.flatMap(g=>g.items):d.items||[]).forEach(i=>{if(i[6])all[i[1]]=(all[i[1]]||0)+i[6]}));
+  const sum=rows.reduce((a,r)=>a+r[1],0),max=Math.max(...rows.map(r=>r[1]));
+  const cs=Object.entries(all).sort((a,b)=>b[1]-a[1]),cmax=cs[0][1];
+  $("costs").innerHTML=`<div class="panel" style="--pc:#2b9a5f"><h3>💵 Tổng tạm tính</h3><div class="big">${fmt(sum*R)} đ</div><div class="muted">≈ ¥${fmt(sum)} · 25/12 – 30/12 · chưa gồm khách sạn, vé máy bay</div></div>
+  <div class="panel" style="--pc:#2f7fd1"><h3>📅 Theo ngày</h3><div class="bars">${rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><span class="tr"><i style="width:${r[1]/max*100}%"></i></span><b>¥${fmt(r[1])}</b></div>`).join("")}</div><p class="muted" style="margin:10px 0 0">🏰 Nhóm Disneyland · 🏙️ Nhóm thành phố (trang tự cộng vì sheet chưa có dòng tổng). Ngày 26/12 gồm cả Cung Yến và bữa tối nhóm Tuấn + 2 bé.</p></div>
+  <div class="panel" style="--pc:#c9306f"><h3>🧾 Theo loại</h3><div class="bars">${cs.map(([k,v])=>`<div class="bar cat-${k}" style="--pc:var(--cat)"><span>${CAT[k][0]} ${CAT[k][1]}</span><span class="tr"><i style="width:${v/cmax*100}%"></i></span><b>${fmt(v*R)} đ</b></div>`).join("")}</div></div>
+  <div class="panel" style="--pc:#b8860b"><h3>💱 Tỷ giá</h3><p style="margin:6px 0 0">Sheet dùng <b>1 ¥ = 4.000 đ</b>. Giá ghi “ước tính” trong sheet là tạm tính.</p></div>`;
+}
+
+/* checklist */
+function renderCheck(){
+  const n=CHECK.filter((c,i)=>chk[i]).length;
+  $("progLabel").textContent=`Đã chuẩn bị ${n}/${CHECK.length}`;$("progBar").style.width=(n/CHECK.length*100)+"%";
+  $("checkList").innerHTML=CHECK.map((c,i)=>`<li><label><input type="checkbox" data-ck="${i}" ${chk[i]?"checked":""}><span>${esc(c[0])}<small>${esc(c[1])}</small></span></label></li>`).join("");
+}
+
+/* tips */
+function renderTips(){
+  const g=[...new Set(TIPS.map(t=>t[1]))];
+  $("tipBar").innerHTML=`<button class="chip" data-tip="all" aria-pressed="${tipf==="all"}">Tất cả</button>`+g.map(x=>`<button class="chip" data-tip="${esc(x)}" aria-pressed="${tipf===x}">${TIPS.find(t=>t[1]===x)[0]} ${esc(x)}</button>`).join("");
+  $("tipList").innerHTML=TIPS.filter(t=>tipf==="all"||t[1]===tipf).map(t=>`<li><span class="d">${esc(t[2])}</span>${esc(t[3])}</li>`).join("");
+}
+
+let tt;function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1800)}
+
+document.addEventListener("click",e=>{
+  const T=e.target;let b;
+  if(b=T.closest("[data-th]"))return setTheme(b.dataset.th);
+  if(b=T.closest("[data-v]"))return go(b.dataset.v,T.closest("#sheet"));
+  if(b=T.closest("[data-go]"))return go(b.dataset.go,true);
+  if(T.closest("#fab"))return $("sheet").classList.add("on");
+  if(T.id==="sheet")return $("sheet").classList.remove("on");
+  if(b=T.closest("[data-day]")){day=+b.dataset.day;cat="all";return renderDay()}
+  if(b=T.closest("[data-grp]")){grp=+b.dataset.grp;ls.set("grp",grp);cat="all";return renderDay()}
+  if(b=T.closest("[data-cat]")){cat=b.dataset.cat;return renderDay()}
+  if(b=T.closest(".fold-head")){const c=b.closest(".card"),o=!c.classList.contains("open");c.classList.toggle("open",o);c.classList.toggle("folded",!o);b.setAttribute("aria-expanded",o);return}
+  if(T.id==="expandAll"){const open=T.textContent.startsWith("Mở");document.querySelectorAll("#timeline .card").forEach(c=>{c.classList.toggle("open",open);c.classList.toggle("folded",!open)});T.textContent=open?"Thu gọn tất cả":"Mở hết chi tiết";return}
+  if(b=T.closest("[data-copy]")){const v=b.dataset.copy;navigator.clipboard?navigator.clipboard.writeText(v).then(()=>toast("Đã copy: "+v),()=>toast(v)):toast(v);return}
+  if(b=T.closest("[data-st]")){st[b.dataset.st]=b.dataset.sv;ls.set("st",st);renderTodo();stats();tabs();return}
+  if(b=T.closest("[data-tf]")){tf=b.dataset.tf;return renderTodo()}
+  if(b=T.closest("[data-tip]")){tipf=b.dataset.tip;return renderTips()}
+});
+document.addEventListener("change",e=>{const T=e.target;
+  if(T.dataset.done){done[T.dataset.done]=T.checked;ls.set("done",done);T.closest(".card").classList.toggle("done",T.checked)}
+  if(T.dataset.ck!=null){chk[T.dataset.ck]=T.checked;ls.set("chk",chk);renderCheck();tabs()}
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".stat[data-go],.fold-head")){e.preventDefault();e.target.click();return}if(view!=="lt"||e.target.closest("input"))return;
+  if(e.key==="ArrowRight"&&day<DAYS.length-1){day++;cat="all";renderDay()}
+  if(e.key==="ArrowLeft"&&day>0){day--;cat="all";renderDay()}
+  if(e.key==="Escape")$("sheet").classList.remove("on")});
+
+stats();tabs();renderDay();renderTodo();renderInfo();renderCosts();renderCheck();renderTips();
+}
+</script>
+</body>
+</html>
