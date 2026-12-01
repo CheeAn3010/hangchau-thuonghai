@@ -1,0 +1,14 @@
+{
+  "name": "Cẩm nang Hàng Châu – Thượng Hải",
+  "short_name": "Hàng Châu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9f6ff",
+  "theme_color": "#9479e0",
+  "lang": "vi",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
