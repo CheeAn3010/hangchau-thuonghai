@@ -497,7 +497,7 @@ groups:[{name:"Nhóm Disneyland",desc:"Cả ngày ở công viên, xem pháo hoa
 ["Cả ngày","eat","Đồ ăn vặt, nước uống","Shanghai Disneyland","","Ước tính.",150,"3 người"],
 ["18:00–19:00","eat","Ăn tối trong công viên / Disneytown","Shanghai Disneyland","","Ở lại xem pháo hoa (xem giờ trong app). Cuối buổi rất đông.",360,"3 người"],
 ["21:00–22:00","mv","Về khách sạn Green Court Residence","Didi 4 chỗ",GC,"Giá sau pháo hoa thường cao hơn.",250,"1 xe"]]},
-{name:"Nhóm thành phố",desc:"Bảo tàng, chùa Tĩnh An, Điền Tử Phường",cny:760,calc:true,notes:["Bảo tàng Lịch sử Tự nhiên: mở T3–CN 09:00–17:00, vào cửa cuối 16:00, đóng thứ Hai. Đặt vé trước bằng tên thật qua WeChat.","Sheet đang để bữa sáng 0 người – cần cập nhật."],items:[
+{name:"Nhóm thành phố",desc:"Bảo tàng, chùa Tĩnh An, Điền Tử Phường, du thuyền đêm",cny:760,calc:true,notes:["Bảo tàng Lịch sử Tự nhiên: mở T3–CN 09:00–17:00, vào cửa cuối 16:00, đóng thứ Hai. Đặt vé trước bằng tên thật qua WeChat.","Sheet đang để bữa sáng 0 người – cần cập nhật."],items:[
 ["08:30–09:15","eat","Ăn sáng muộn: Tiểu Dương Sinh Tiên","Phố Hoàng Hà, đi bộ","小杨生煎 黄河路","Sheet đang để số lượng 0 người.",0,"0 người"],
 ["09:15–09:40","mv","Đi bộ dọc đường Bắc Kinh Tây (~1,5–2 km) hoặc Didi","Bảo tàng cùng đường với khách sạn","",""],
 ["09:40–12:30","see","Bảo tàng Lịch sử Tự nhiên Thượng Hải (khủng long, động vật)","静安区北京西路510号","上海自然博物馆","Hợp với bé 12 tuổi. Mở T3–CN 09:00–17:00, vào cửa cuối 16:00, đóng thứ Hai. Đặt vé trước bằng tên thật qua WeChat mini-program.",90,"3 người"],
@@ -510,7 +510,7 @@ groups:[{name:"Nhóm Disneyland",desc:"Cả ngày ở công viên, xem pháo hoa
 notes:["Nhóm về trước (2 người lớn + bé 7 tuổi): CA755 cất cánh 14:05 từ sân bay Phố Đông (PVG) T2, ra sân bay lúc 10:30.","Nhóm ở lại (2 người lớn + bé 12 tuổi): báo khách sạn gia hạn đêm 31/12.","Tối 31/12 nên về khách sạn trước 20:00; khu Bến Thượng Hải kiểm soát đám đông rất chặt."],items:[
 ["Sáng","ks","Thu dọn, trả phòng Green Court Residence","55 Beijing Xi Rd, Hoàng Phố",GC,"Đặt phòng 28/12 – 31/12 (3 đêm). Sheet chưa có giờ ra sân bay."],
 ["14:05–16:55","tr","Bay CA755 (Air China) Thượng Hải → Hà Nội","Phố Đông T2 → Nội Bài T2","上海浦东国际机场 T2","Mã đặt chỗ: xem trong ứng dụng đặt vé. Bay 3g50p."]]},
-{d:1,m:1,w:"T6",wd:"Thứ Sáu",e:"🏠",d1:"#d6f0e2",d2:"#e2d6ff",city:"Hà Nội",range:"",title:"Nhóm ở lại về Hà Nội",stay:"",notes:["Chưa có giờ bay về ngày 01/01 – bổ sung vào sheet khi chốt.","Có mặt ở sân bay Phố Đông trước khoảng 2,5 tiếng."],empty:"Ảnh đặt chỗ cho thấy cả 2 mã đặt chỗ đều bay về chuyến CA755 ngày 31/12. Sheet cũ ghi 2 người lớn + bé 12 tuổi ở thêm 1 đêm và về ngày 01/01 – cần xác nhận lại."}
+{d:1,m:1,w:"T6",wd:"Thứ Sáu",e:"🏠",d1:"#d6f0e2",d2:"#e2d6ff",city:"Thượng Hải → Hà Nội",range:"",title:"Nhóm ở lại về Hà Nội",stay:"",notes:["Chưa có giờ bay về ngày 01/01 – bổ sung vào sheet khi chốt.","Có mặt ở sân bay Phố Đông trước khoảng 2,5 tiếng."],empty:"Ảnh đặt chỗ cho thấy cả 2 mã đặt chỗ đều bay về chuyến CA755 ngày 31/12. Sheet cũ ghi 2 người lớn + bé 12 tuổi ở thêm 1 đêm và về ngày 01/01 – cần xác nhận lại."}
 ];
 DAYS.forEach((x,i)=>{x.i=i;x.m=x.m||12;x.y=x.m===1?2027:2026;x.key=String(x.d).padStart(2,"0")+"/"+String(x.m).padStart(2,"0")});
 
@@ -693,7 +693,7 @@ function catOf(c,act){const a=act.toLowerCase(),k=c[15]||"";
   if(/mua|chợ|dạo phố/.test(a))return "shop";
   if(/^ăn|ăn sáng|ăn trưa|ăn tối/.test(a))return "eat";
   return "see"}
-const niceAct=a=>a.replace(/^(ĂN SÁNG|ĂN TRƯA|ĂN TỐI|ĂN)(\s*[:])/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y);
+const niceAct=a=>a.replace(/^(ĂN SÁNG|ĂN TRƯA|ĂN TỐI|NHÓM VỀ TRƯỚC|NHÓM Ở LẠI)(?=[\s:(]|$)/,x=>x.charAt(0)+x.slice(1).toLowerCase());
 function applyPlan(P){
   if(!P||!Array.isArray(P.rows)||!P.rows.length)return false;
   const secs={};let cur=null,sticky="";
@@ -702,19 +702,19 @@ function applyPlan(P){
     if(/^\d{2}\/\d{2}/.test(d0)&&!c[1]&&!c[3]&&/–/.test(d0)){const key=d0.slice(0,5),title=d0.split(/\s–\s/).slice(1).join(" – ").trim();
       const gm=title.match(/\((Nhóm[^)]*)\)/);cur={key,title:title.replace(/\s*\(Nhóm[^)]*\)/,"").trim(),gname:gm?gm[1]:"",items:[],total:null};(secs[key]=secs[key]||[]).push(cur);sticky="";continue}
     if(!cur)continue;
-    if(!d0&&!c[3]&&c[13]){if(cur.total==null)cur.total=numV(c[13]);continue}
+    if(!d0&&c[13]&&(!c[3]||/^tổng/i.test(c[3]))){if(cur.total==null)cur.total=numV(c[13]);continue}
     if(/^\d{2}\/\d{2}/.test(d0)&&c[3]){
-      const act=niceAct(c[3]);const sm=act.match(/^NHÓM ([^(:]+?)\s*\(/i);if(sm)sticky="Nhóm "+sm[1].trim().toLowerCase();
+      const act=niceAct(c[3]);const sm=act.match(/^Nhóm ([^(:]+?)\s*\(/);if(sm)sticky="Nhóm "+sm[1].trim().toLowerCase();
       const cost=numV(c[13]);const unit=c[12]&&c[12]!=="—"?c[12]:"";
       cur.items.push([c[1]||"—",catOf(c,act),act,c[4]&&c[4]!=="—"?c[4]:"",zhOf(c[9])||((c[4].match(/[\u3400-\u9fff][^)]*/)||[""])[0]),c[6]||"",cost>0?cost:null,cost>0?(c[11]+(unit?" "+unit:"")):"",sticky||(isGreen(r.bg)?"Tách đoàn":""),safeUrl(r.am),safeUrl(r.gm),c[5]&&c[5]!=="—"?c[5]:""])}}
   if(!Object.keys(secs).length)return false;
   DAYS.forEach(d=>{const S=secs[d.key];if(!S)return;
-    S.forEach(s=>{(EXTRA[d.key]&&S.length===1?EXTRA[d.key]:[]).forEach(e=>{if(!s.items.some(i=>i[2]===e[2]))s.items.push(e)});s.items.sort((a,b)=>tStart(a[0])-tStart(b[0]))});
+    S.forEach(s=>{(EXTRA[d.key]&&S.length===1?EXTRA[d.key]:[]).forEach(e=>{if(!s.items.some(i=>i[2]===e[2]))s.items.push(e)});let k=-1;s.items.forEach(i=>{const v=tStart(i[0]);k=v<9999?v:k;i.k=k+(v<9999?0:0.5)});s.items.sort((a,b)=>a.k-b.k)});
     const tot=s=>s.total!=null?s.total:s.items.reduce((t,i)=>t+(i[6]||0),0);
     d.empty=undefined;
-    if(S.length>1){const old=d.groups||[];d.items=undefined;d.groups=S.map((s,i)=>({name:s.gname?s.gname.charAt(0).toUpperCase()+s.gname.slice(1):"Nhóm "+(i+1),desc:s.items.filter(x=>x[1]!=="mv").slice(0,3).map(x=>x[2].replace(/^[^:]*:\s*/,"").split(/[–(,]/)[0].trim()).join(", "),cny:tot(s),items:s.items,notes:(old[i]&&old[i].notes)||[]}));d.cny=undefined}
+    if(S.length>1){const old=d.groups||[];d.items=undefined;d.groups=S.map((s,i)=>({name:s.gname?s.gname.charAt(0).toUpperCase()+s.gname.slice(1):"Nhóm "+(i+1),desc:(old[i]&&old[i].desc)||s.items.filter(x=>x[1]==="see").slice(0,3).map(x=>x[2].split(/[–(,:]/)[0].trim()).join(", "),cny:tot(s),items:s.items,notes:(old[i]&&old[i].notes)||[]}));d.cny=undefined}
     else{d.groups=undefined;d.items=S[0].items;d.cny=tot(S[0])}
-    d.title=S[0].title||d.title;
+    if(S.length===1)d.title=S[0].title||d.title;
     const all=S.flatMap(s=>s.items).map(i=>i[0]).filter(t=>/\d:\d/.test(t));
     if(all.length){const st=all.map(tStart),en=all.map(t=>{const m=String(t).match(/(\d{1,2}:\d{2})\s*$/);return m?m[1]:""}).filter(Boolean);
       const a=all[st.indexOf(Math.min(...st))].match(/\d{1,2}:\d{2}/)[0];const b=en.sort().pop();d.range=b?a+"–"+b:a}
