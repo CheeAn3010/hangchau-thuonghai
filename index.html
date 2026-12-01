@@ -348,14 +348,14 @@ footer{margin-top:26px;font-size:13px;color:var(--muted)}
   </section>
 
   <section class="view v-ct" id="v-ct">
-    <div class="vhead"><div class="vh-ico">💸</div><div><h2 class="vh-t">Chi tiêu</h2><p class="vh-s">Ghi chi phí thực tế · chia đều người tham gia</p></div></div>
+    <div class="vhead"><div class="vh-ico">💸</div><div><h2 class="vh-t">Chi tiêu</h2><p class="vh-s">Ghi bằng ¥ · quy đổi 1 ¥ = 4.000 đ · chia đều</p></div></div>
     <div class="xsync"><span id="xStat">…</span><button class="btn" id="xSyncBtn">🔄 Đồng bộ</button></div>
     <details class="xset" id="xSet"><summary>⚙️ Kết nối Google Sheet</summary><div id="xSetBody"></div></details>
     <div id="xForm"></div>
-    <h2 class="sec-title">📊 Ai nợ ai</h2>
+    <h2 class="sec-title">📊 Mỗi người đã chi</h2>
+    <div class="controls" id="xFilter"></div>
     <div id="xSum"></div>
     <h2 class="sec-title">🧾 Các khoản đã ghi</h2>
-    <div class="controls" id="xFilter"></div>
     <ul class="xlist" id="xList"></ul>
     <div class="acts" style="margin-top:12px"><button class="btn" id="xCopy">📋 Copy bảng (dán vào Excel / Google Sheet)</button></div>
   </section>
@@ -676,6 +676,8 @@ function renderTips(){
 
 /* ===== expenses ===== */
 const MEM=["Tuấn","PA","C. Phương","A. Hưng"];
+const RATE=4000;
+const vnd=v=>(v<0?"−":"")+Math.round(Math.abs(v)*RATE).toLocaleString("vi-VN")+" đ";
 const SHEET_URL_DEFAULT="https://script.google.com/macros/s/AKfycbxAdU4mCk9muORCbdOrSmBzqjQf-d9MbvZ82-a8hVj61lS3UfwPZVEs7JzvTDpjFBLi/exec";
 const onGH=/github\.io$/.test(location.hostname);
 const fmtC=(v,c)=>{const s=v<0?"−":"",a=Math.abs(v);return c==="CNY"?s+"¥"+(Math.round(a*100)/100).toLocaleString("vi-VN",{maximumFractionDigits:2}):s+Math.round(a).toLocaleString("vi-VN")+" đ"};
@@ -686,7 +688,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let EX=ls.get("ex",[]).filter(x=>x&&x.id);
 let cfg=Object.assign({url:SHEET_URL_DEFAULT,key:"",me:"",sheet:""},ls.get("cfg",{}));
 if(!cfg.url)cfg.url=SHEET_URL_DEFAULT;
-let fm={cur:ls.get("fcur","CNY"),payer:cfg.me||"",parts:[...MEM],edit:null};
+let fm={cur:"CNY",payer:cfg.me||"",parts:[...MEM],edit:null};
 let xf="all",syncing=false,delArm=null,lastSync=ls.get("lastSync",0),lastErr="";
 const saveEx=()=>ls.set("ex",EX);
 const live=()=>EX.filter(x=>!x.del);
@@ -699,8 +701,7 @@ function renderForm(){
   $("xForm").innerHTML=`<div class="xcard"><h3>${e?"✏️ Sửa khoản chi":"➕ Ghi khoản chi"}</h3>
   <label class="fl">Ngày<select id="xDate">${DAYS.map(d=>`<option value="${isoOf(d)}">${d.wd}, ${d.key} · ${esc(d.city)}</option>`).join("")}</select></label>
   <label class="fl">Hoạt động<input id="xAct" list="xActs" maxlength="120" autocomplete="off" placeholder="VD: Ăn tối Tân Bạch Lộc"></label><datalist id="xActs"></datalist>
-  <div class="row2"><label class="fl">Số tiền<input id="xAmt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-  <div class="fl">Tiền tệ<div class="seg2" role="group">${[["CNY","¥ Tệ"],["VND","VND"]].map(c=>`<button type="button" data-xc="${c[0]}" aria-pressed="${fm.cur===c[0]}">${c[1]}</button>`).join("")}</div></div></div>
+  <label class="fl">Số tiền (¥ nhân dân tệ)<input id="xAmt" inputmode="decimal" autocomplete="off" placeholder="VD: 120 hoặc 35,5"></label>
   <div class="fl">Người trả<div class="xchips" id="xPayer"></div></div>
   <div class="fl"><div class="lblrow"><span>Bao gồm những ai</span><button type="button" class="mini" id="xAll">Chọn cả 4 người</button></div><div class="xchips" id="xParts"></div></div>
   <label class="fl">Ghi chú (không bắt buộc)<input id="xNote" maxlength="200" autocomplete="off"></label>
@@ -708,7 +709,7 @@ function renderForm(){
   <div class="acts"><button type="button" class="pbtn" id="xSave">${e?"Lưu thay đổi":"Lưu khoản chi"}</button>${e?`<button type="button" class="btn" id="xCancel">Hủy sửa</button>`:""}</div>
   <p class="xerr" id="xErr"></p></div>`;
   $("xDate").value=e?e.date:defDate();
-  if(e){$("xAct").value=e.act;$("xAmt").value=e.cur==="VND"?Math.round(e.amt).toLocaleString("vi-VN"):String(e.amt).replace(".",",");$("xNote").value=e.note||""}
+  if(e){$("xAct").value=e.act;$("xAmt").value=String(e.amt).replace(".",",");$("xNote").value=e.note||""}
   fillActs();chips();prev();
 }
 function fillActs(){const d=dayOfIso($("xDate").value);const it=d?(d.groups?d.groups.flatMap(g=>g.items):d.items||[]):[];
@@ -716,47 +717,39 @@ function fillActs(){const d=dayOfIso($("xDate").value);const it=d?(d.groups?d.gr
 function chips(){
   $("xPayer").innerHTML=MEM.map(m=>`<button type="button" class="xchip" data-xp="${esc(m)}" aria-pressed="${fm.payer===m}">${esc(m)}</button>`).join("");
   $("xParts").innerHTML=MEM.map(m=>`<button type="button" class="xchip" data-xm="${esc(m)}" aria-pressed="${fm.parts.includes(m)}">${esc(m)}</button>`).join("");
-  document.querySelectorAll("[data-xc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.xc===fm.cur));
   $("xAll").textContent=fm.parts.length===MEM.length?"Bỏ chọn hết":"Chọn cả 4 người";
 }
 function prev(){const a=parseAmt($("xAmt").value,fm.cur),n=fm.parts.length;
-  $("xPrev").textContent=a>0&&n?`Mỗi người chịu ${fmtC(a/n,fm.cur)} · ${n} người${fm.payer?" · "+fm.payer+" trả "+fmtC(a,fm.cur):""}`:""}
+  $("xPrev").textContent=a>0&&n?`≈ ${vnd(a)} · mỗi người ${fmtC(a/n,"CNY")} (≈ ${vnd(a/n)}) · ${n} người${fm.payer?" · "+fm.payer+" trả":""}`:""}
 function saveItem(){
   const act=$("xAct").value.trim(),amt=parseAmt($("xAmt").value,fm.cur),date=$("xDate").value,note=$("xNote").value.trim();
   const err=!act?"Nhập tên hoạt động":!(amt>0)?"Nhập số tiền lớn hơn 0":!fm.payer?"Chọn người trả":!fm.parts.length?"Chọn ít nhất 1 người tham gia":"";
   $("xErr").textContent=err;if(err)return;
   const now=Date.now();
-  if(fm.edit){const e=EX.find(x=>x.id===fm.edit);Object.assign(e,{act,amt,date,note,cur:fm.cur,payer:fm.payer,parts:[...fm.parts],upd:now,synced:false})}
-  else EX.push({id:uid(),date,act,amt,cur:fm.cur,payer:fm.payer,parts:MEM.filter(m=>fm.parts.includes(m)),note,by:cfg.me||"",upd:now,synced:false});
-  saveEx();ls.set("fcur",fm.cur);
-  toast(fm.edit?"Đã lưu thay đổi":"Đã ghi: "+act+" · "+fmtC(amt,fm.cur));
+  if(fm.edit){const e=EX.find(x=>x.id===fm.edit);Object.assign(e,{act,amt,date,note,cur:"CNY",payer:fm.payer,parts:[...fm.parts],upd:now,synced:false})}
+  else EX.push({id:uid(),date,act,amt,cur:"CNY",payer:fm.payer,parts:MEM.filter(m=>fm.parts.includes(m)),note,by:cfg.me||"",upd:now,synced:false});
+  saveEx();
+  toast(fm.edit?"Đã lưu thay đổi":"Đã ghi: "+act+" · "+fmtC(amt,"CNY"));
   fm.edit=null;fm.parts=[...MEM];renderForm();renderX();sync();
 }
-function settle(cur){
-  const b={};MEM.forEach(m=>b[m]={paid:0,share:0});
-  const L=live().filter(x=>x.cur===cur);
-  L.forEach(x=>{(b[x.payer]=b[x.payer]||{paid:0,share:0}).paid+=x.amt;x.parts.forEach(p=>{(b[p]=b[p]||{paid:0,share:0}).share+=x.amt/x.parts.length})});
-  const eps=cur==="CNY"?0.005:0.5;
-  const cr=[],dr=[];Object.entries(b).forEach(([n,v])=>{const d=v.paid-v.share;if(d>eps)cr.push([n,d]);else if(d<-eps)dr.push([n,-d])});
-  cr.sort((a,c)=>c[1]-a[1]);dr.sort((a,c)=>c[1]-a[1]);const tr=[];let i=0,j=0;
-  while(i<dr.length&&j<cr.length){const m=Math.min(dr[i][1],cr[j][1]);tr.push([dr[i][0],cr[j][0],m]);dr[i][1]-=m;cr[j][1]-=m;if(dr[i][1]<=eps)i++;if(cr[j][1]<=eps)j++}
-  return {b,tr,total:L.reduce((s,x)=>s+x.amt,0),n:L.length,eps};
-}
+function perHead(L){const b={};MEM.forEach(m=>b[m]={share:0,n:0,paid:0});
+  L.forEach(x=>{x.parts.forEach(p=>{const o=b[p]=b[p]||{share:0,n:0,paid:0};o.share+=x.amt/x.parts.length;o.n++});(b[x.payer]=b[x.payer]||{share:0,n:0,paid:0}).paid+=x.amt});return b}
 function renderX(){
   const L=live();
-  const S=["CNY","VND"].map(c=>[c,settle(c)]).filter(([c,s])=>s.n);
-  $("xSum").innerHTML=S.length?S.map(([c,s])=>`<div class="panel" style="--pc:var(--va)"><h3>${c==="CNY"?"💴 Nhân dân tệ (¥)":"💵 Tiền Việt (VND)"}</h3><div class="big">${fmtC(s.total,c)}</div><div class="muted">${s.n} khoản · tính riêng, không quy đổi</div>
-  <div style="overflow-x:auto;margin-top:8px"><table class="wt"><thead><tr><th>Người</th><th class="n">Đã trả</th><th class="n">Phải chịu</th><th class="n">Còn lại</th></tr></thead><tbody>${Object.entries(s.b).map(([n,v])=>{const d=v.paid-v.share;return `<tr><td>${esc(n)}</td><td class="n">${fmtC(v.paid,c)}</td><td class="n">${fmtC(v.share,c)}</td><td class="n ${d>s.eps?"bal-p":d<-s.eps?"bal-n":""}">${d>s.eps?"+":""}${fmtC(d,c)}</td></tr>`}).join("")}</tbody></table></div>
-  ${s.tr.length?`<ul class="trl">${s.tr.map(t=>`<li>${esc(t[0])} → ${esc(t[1])}: ${fmtC(t[2],c)}</li>`).join("")}</ul>`:`<p class="muted" style="margin:8px 0 0">Đã cân bằng 🎉</p>`}</div>`).join("")
-  :`<div class="empty">Chưa có khoản chi nào. Ghi khoản đầu tiên ở trên nhé.</div>`;
   const dates=[...new Set(L.map(x=>x.date))].sort();
   if(xf!=="all"&&!dates.includes(xf))xf="all";
   $("xFilter").innerHTML=L.length?`<button class="chip" data-xf="all" aria-pressed="${xf==="all"}">Tất cả (${L.length})</button>`+dates.map(d=>`<button class="chip" data-xf="${d}" aria-pressed="${xf===d}">${esc(dLabel(d).split(" ").pop())} (${L.filter(x=>x.date===d).length})</button>`).join(""):"";
+  const Y=L.filter(x=>x.cur!=="VND"&&(xf==="all"||x.date===xf)),old=L.filter(x=>x.cur==="VND").length;
+  const tot=Y.reduce((s,x)=>s+x.amt,0),B=perHead(Y);
+  $("xSum").innerHTML=Y.length?`<div class="panel" style="--pc:var(--va)"><h3>${xf==="all"?"Cả chuyến":esc(dLabel(xf))}</h3><div class="big">${fmtC(tot,"CNY")}</div><div class="muted">≈ ${vnd(tot)} · ${Y.length} khoản · tỷ giá tạm tính 1 ¥ = 4.000 đ</div>
+  <div style="overflow-x:auto;margin-top:8px"><table class="wt"><thead><tr><th>Người</th><th class="n">Đã chi (¥)</th><th class="n">≈ VND</th><th class="n">Số khoản</th></tr></thead><tbody>${Object.entries(B).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="n"><b>${fmtC(v.share,"CNY")}</b></td><td class="n">${vnd(v.share)}</td><td class="n">${v.n}</td></tr>`).join("")}</tbody></table></div>
+  <p class="muted" style="margin:8px 0 0">“Đã chi” = phần của mỗi người trong các khoản có tham gia (chia đều). Ai trả hộ ai sẽ tính khi kết thúc chuyến đi.</p>${old?`<p class="muted" style="margin:6px 0 0">Có ${old} khoản ghi bằng VND trước đây, không tính vào bảng này.</p>`:""}</div>`
+  :`<div class="empty">${L.length?"Ngày này chưa có khoản chi nào.":"Chưa có khoản chi nào. Ghi khoản đầu tiên ở trên nhé."}</div>`;
   const show=L.filter(x=>xf==="all"||x.date===xf).sort((a,b)=>a.date.localeCompare(b.date)||a.upd-b.upd);
   let last="";
   $("xList").innerHTML=show.map(x=>{const hd=x.date!==last?`<li class="xday">${esc(dLabel(x.date))}</li>`:"";last=x.date;
-    return hd+`<li class="xi${x.synced?"":" pend"}"><div class="xi-top"><h4>${esc(x.act)}</h4><span class="amt">${fmtC(x.amt,x.cur)}</span></div>
-    <div class="meta">💳 ${esc(x.payer)} trả · mỗi người ${fmtC(x.amt/x.parts.length,x.cur)}${x.note?" · "+esc(x.note):""} · ${x.synced?"✓ đã lên Sheet":"⏳ chờ gửi"}</div>
+    return hd+`<li class="xi${x.synced?"":" pend"}"><div class="xi-top"><h4>${esc(x.act)}</h4><span class="amt">${fmtC(x.amt,x.cur)}</span></div>${x.cur==="CNY"?`<div class="meta" style="text-align:right;margin-top:0">≈ ${vnd(x.amt)}</div>`:""}
+    <div class="meta">💳 ${esc(x.payer)} trả · mỗi người ${fmtC(x.amt/x.parts.length,x.cur)}${x.cur==="CNY"?" (≈ "+vnd(x.amt/x.parts.length)+")":""}${x.note?" · "+esc(x.note):""} · ${x.synced?"✓ đã lên Sheet":"⏳ chờ gửi"}</div>
     <div>${x.parts.map(p=>`<span class="pp">${esc(p)}</span>`).join("")}</div>
     <div class="acts"><button class="btn" data-xe="${esc(x.id)}">✏️ Sửa</button><button class="btn danger${delArm===x.id?" arm":""}" data-xd="${esc(x.id)}">${delArm===x.id?"Bấm lần nữa để xóa":"🗑️ Xóa"}</button></div></li>`}).join("")
     ||(L.length?"":"");
@@ -803,20 +796,19 @@ async function sync(manual){
   syncing=false;renderX();
 }
 function copyTable(){
-  const rows=[["Ngày","Hoạt động","Số tiền","Tiền tệ","Người trả","Người tham gia","Mỗi người","Ghi chú"]].concat(live().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date.split("-").reverse().join("/"),x.act,x.cur==="VND"?Math.round(x.amt):x.amt,x.cur==="CNY"?"¥":"VND",x.payer,x.parts.join(", "),Math.round(x.amt/x.parts.length*100)/100,x.note||""]));
+  const rows=[["Ngày","Hoạt động","Số tiền","Tiền tệ","Quy đổi VND","Người trả","Người tham gia","Mỗi người","Ghi chú"]].concat(live().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date.split("-").reverse().join("/"),x.act,x.cur==="VND"?Math.round(x.amt):x.amt,x.cur==="CNY"?"¥":"VND",x.cur==="CNY"?Math.round(x.amt*RATE):Math.round(x.amt),x.payer,x.parts.join(", "),Math.round(x.amt/x.parts.length*100)/100,x.note||""]));
   const t=rows.map(r=>r.map(v=>String(v).replace(/[\t\n]/g," ")).join("\t")).join("\n");
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Đã copy "+(rows.length-1)+" dòng"),()=>toast("Máy không cho copy tự động"));
 }
 document.addEventListener("click",e=>{
   const T=e.target;let b;
   if(!T.closest("#v-ct"))return;
-  if(b=T.closest("[data-xc]")){fm.cur=b.dataset.xc;chips();prev();return}
   if(b=T.closest("[data-xp]")){fm.payer=b.dataset.xp;chips();prev();return}
   if(b=T.closest("[data-xm]")){const m=b.dataset.xm;fm.parts=fm.parts.includes(m)?fm.parts.filter(x=>x!==m):MEM.filter(x=>x===m||fm.parts.includes(x));chips();prev();return}
   if(T.id==="xAll"){fm.parts=fm.parts.length===MEM.length?[]:[...MEM];chips();prev();return}
   if(T.id==="xSave")return saveItem();
   if(T.id==="xCancel"){fm.edit=null;fm.parts=[...MEM];return renderForm()}
-  if(b=T.closest("[data-xe]")){const x=EX.find(y=>y.id===b.dataset.xe);if(!x)return;fm.edit=x.id;fm.cur=x.cur;fm.payer=x.payer;fm.parts=[...x.parts];renderForm();$("xForm").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b=T.closest("[data-xe]")){const x=EX.find(y=>y.id===b.dataset.xe);if(!x)return;fm.edit=x.id;fm.payer=x.payer;fm.parts=[...x.parts];renderForm();$("xForm").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(b=T.closest("[data-xd]")){const id=b.dataset.xd;if(delArm!==id){delArm=id;renderX();setTimeout(()=>{if(delArm===id){delArm=null;renderX()}},4000);return}
     delArm=null;const x=EX.find(y=>y.id===id);if(x){if(x.srv){x.del=true;x.synced=false;x.upd=Date.now()}else EX=EX.filter(y=>y.id!==id)}
     if(fm.edit===id){fm.edit=null;renderForm()}saveEx();renderX();toast("Đã xóa");sync();return}

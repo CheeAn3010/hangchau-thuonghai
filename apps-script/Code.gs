@@ -3,7 +3,7 @@
  * Dán toàn bộ file này vào sheet "Shanghai 2026 Trip" > Tiện ích mở rộng > Apps Script.
  * Mã chỉ tạo thêm 2 tab "Chi tiêu thực tế" và "Tổng hợp chi tiêu", không sửa các tab đang có.
  * 1) Đổi GROUP_KEY thành mã nhóm của bạn (ví dụ 6 chữ số), chỉ chia cho người trong đoàn.
- * 2) Chọn hàm setup > Chạy (cấp quyền lần đầu).
+ * 2) Chọn hàm setup > Chạy (cấp quyền lần đầu). Cập nhật mã sau này: dán đè, Lưu, chạy lại setup.
  * 3) Triển khai > Tùy chọn triển khai mới > Ứng dụng web
  *    - Thực thi dưới dạng: Tôi
  *    - Người có quyền truy cập: Bất kỳ ai
@@ -14,6 +14,7 @@ const GROUP_KEY = 'DOI_MA_NHOM_O_DAY';
 const TAB = 'Chi tiêu thực tế';
 const SUM = 'Tổng hợp chi tiêu';
 const TZ = 'Asia/Ho_Chi_Minh';
+const RATE = 4000; // tỷ giá tạm tính đ/¥, sửa được ở ô G1 tab Tổng hợp chi tiêu
 const MEMBERS = ['Tuấn', 'PA', 'C. Phương', 'A. Hưng'];
 const HEAD = ['ID', 'Ngày', 'Hoạt động', 'Số tiền', 'Tiền tệ', 'Người trả', 'Người tham gia',
   'Số người', 'Mỗi người', 'Ghi chú', 'Người nhập', 'Cập nhật lúc', 'upd'];
@@ -35,25 +36,28 @@ function setup() {
 
   const su = ss.getSheetByName(SUM) || ss.insertSheet(SUM, ss.getSheets().length);
   su.clear();
-  su.getRange(1, 1, 1, 7).setValues([['Thành viên', 'Đã trả ¥', 'Phải chịu ¥', 'Còn lại ¥',
-    'Đã trả VND', 'Phải chịu VND', 'Còn lại VND']])
-    .setFontWeight('bold').setBackground('#ede7ff');
   const T = "'" + TAB + "'!";
+  su.getRange(1, 1, 1, 4).setValues([['Thành viên', 'Đã chi (¥)', 'Quy đổi VND', 'Số khoản']])
+    .setFontWeight('bold').setBackground('#ede7ff');
+  su.getRange('F1:G1').setValues([['Tỷ giá (đ/¥)', RATE]]).setFontWeight('bold');
   MEMBERS.forEach(function (m, i) {
     const r = i + 2;
+    const hit = 'ISNUMBER(SEARCH(", "&$A' + r + '&",",", "&' + T + 'G2:G&","))';
     su.getRange(r, 1).setValue(m);
-    ['¥', 'VND'].forEach(function (c, j) {
-      const col = 2 + j * 3;
-      const L = function (n) { return String.fromCharCode(64 + n); };
-      su.getRange(r, col).setFormula('=SUMIFS(' + T + 'D2:D,' + T + 'E2:E,"' + c + '",' + T + 'F2:F,$A' + r + ')');
-      su.getRange(r, col + 1).setFormula('=SUMPRODUCT((' + T + 'E2:E="' + c + '")*ISNUMBER(SEARCH(", "&$A' + r + '&",",", "&' + T + 'G2:G&","))*' + T + 'I2:I)');
-      su.getRange(r, col + 2).setFormula('=' + L(col) + r + '-' + L(col + 1) + r);
-    });
+    su.getRange(r, 2).setFormula('=SUMPRODUCT((' + T + 'E2:E="¥")*' + hit + '*' + T + 'I2:I)');
+    su.getRange(r, 3).setFormula('=B' + r + '*$G$1');
+    su.getRange(r, 4).setFormula('=SUMPRODUCT((' + T + 'E2:E="¥")*' + hit + ')');
   });
-  su.getRange(2, 2, MEMBERS.length, 6).setNumberFormat('#,##0.##');
-  su.getRange(MEMBERS.length + 3, 1).setValue('Còn lại > 0: được nhận lại · Còn lại < 0: cần trả thêm. ¥ và VND tính riêng, không quy đổi.')
+  const t = MEMBERS.length + 2;
+  su.getRange(t, 1).setValue('Tổng');
+  su.getRange(t, 2).setFormula('=SUM(B2:B' + (t - 1) + ')');
+  su.getRange(t, 3).setFormula('=B' + t + '*$G$1');
+  su.getRange(t, 1, 1, 4).setFontWeight('bold').setBackground('#f6f2ff');
+  su.getRange(2, 2, MEMBERS.length + 1, 1).setNumberFormat('#,##0.##');
+  su.getRange(2, 3, MEMBERS.length + 1, 1).setNumberFormat('#,##0');
+  su.getRange(t + 2, 1).setValue('Đã chi = phần của mỗi người trong các khoản có tham gia (chia đều). Ai trả hộ ai tính khi kết thúc chuyến đi.')
     .setFontStyle('italic');
-  su.setColumnWidth(1, 120);
+  su.setColumnWidth(1, 120); su.setColumnWidth(6, 110);
   su.setFrozenRows(1);
 }
 
