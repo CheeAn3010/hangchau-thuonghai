@@ -255,6 +255,17 @@ footer{margin-top:26px;font-size:13px;color:var(--muted)}
 .trl{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
 .trl li{background:color-mix(in srgb,var(--va) 9%,var(--surface));border-radius:10px;padding:8px 12px;font-weight:700;font-size:14.5px}
 .xday{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 -2px}
+.checks li{position:relative}
+.checks li label{padding-right:52px}
+.checks li.done label{background:color-mix(in srgb,var(--surface) 70%,transparent);opacity:.75}
+.checks li.done span{text-decoration:line-through;color:var(--muted)}
+.checks li.pend label{border-left:4px solid #d0661c}
+.checks .ckm{font-size:12px;color:var(--muted);text-decoration:none}
+.checks .ckm:empty{display:none}
+.ckdel{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);min-width:40px;min-height:40px;border-radius:10px;font-weight:800}
+.ckdel.arm{background:var(--urg);color:#fff;padding:0 10px}
+.ckdiv{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 0}
+.v-ck .xcard{--va:#c9306f}
 /* fab + sheet */
 .fab{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:56px;height:53px;border:0;background:none;padding:0;filter:drop-shadow(0 10px 18px rgba(200,40,80,.45))}
 .fab svg{width:100%;height:100%}
@@ -383,7 +394,12 @@ footer{margin-top:26px;font-size:13px;color:var(--muted)}
   </section>
 
   <section class="view v-ck" id="v-ck">
-    <div class="vhead"><div class="vh-ico">✅</div><div><h2 class="vh-t">Checklist</h2><p class="vh-s">Chuẩn bị trước khi bay</p></div></div>
+    <div class="vhead"><div class="vh-ico">✅</div><div><h2 class="vh-t">Checklist</h2><p class="vh-s">Dùng chung cả đoàn · lưu vào Google Sheet</p></div></div>
+    <div class="xsync"><span id="ckStat">…</span><button class="btn" id="ckSyncBtn">🔄 Đồng bộ</button></div>
+    <div class="xcard"><h3>➕ Thêm việc</h3>
+      <label class="fl">Việc cần làm<input id="ckNew" maxlength="140" autocomplete="off" placeholder="VD: Đổi tiền mặt ¥500"></label>
+      <label class="fl">Ghi chú (không bắt buộc)<input id="ckNote" maxlength="200" autocomplete="off"></label>
+      <div class="acts"><button type="button" class="pbtn" id="ckAdd">Thêm vào checklist</button></div></div>
     <h3 id="progLabel" style="font-size:16px"></h3>
     <div class="prog"><i id="progBar"></i></div>
     <ul class="checks" id="checkList"></ul>
@@ -577,7 +593,7 @@ function stats(){
 
 /* tabs */
 function tabs(){
-  const n=TODO.filter(t=>(st[t.id]||t.s)==="todo").length,c=CHECK.length-Object.values(chk).filter(Boolean).length;
+  const n=TODO.filter(t=>(st[t.id]||t.s)==="todo").length,c=(typeof CK!=="undefined"?CK.filter(x=>!x.del&&!x.done).length:0);
   const badge={dt:n,ck:c};
   $("vtabs").innerHTML=VIEWS.map(v=>`<button class="view-btn v-${v[0]}" role="tab" data-v="${v[0]}" aria-selected="${v[0]===view}">${v[1]} ${v[2]}${badge[v[0]]?`<span class="badge">${badge[v[0]]}</span>`:""}</button>`).join("");
   $("sheetGrid").innerHTML=VIEWS.map(v=>`<button class="v-${v[0]}" data-v="${v[0]}">${v[1]} ${v[2]}</button>`).join("");
@@ -598,7 +614,7 @@ function card(x,i){
   ${zh?`<div class="zhbox"><b>🗣️ Tên tiếng Trung (đưa tài xế / dán vào app)</b><span class="zh">${esc(zh)}</span></div>`:""}
   ${mv?`<p class="how"><b>Di chuyển: </b>${esc(mv)}</p>`:""}${n?`<p class="how"><b>Ghi chú: </b>${esc(n)}</p>`:""}
   <div class="acts">${cost!=null&&cost!==""?`<span class="price">¥${fmt(cost)} <span>· ${esc(q)} · ${fmt(cost*R)} đ</span></span>`:""}
-  ${am||zh?`<a class="btn" href="${esc(am||"https://uri.amap.com/search?keyword="+encodeURIComponent(zh))}" target="_blank" rel="noopener"><i>🗺️</i>Amap</a>`:""}${gm?`<a class="btn" href="${esc(gm)}" target="_blank" rel="noopener"><i>📍</i>Google Maps</a>`:""}${zh?`<button class="btn" data-copy="${esc(zh)}"><i>📋</i>Copy tên TQ</button>`:""}</div>
+  ${am||zh?`<a class="btn" href="${esc(am||"https://uri.amap.com/search?keyword="+encodeURIComponent(zh))}" target="_blank" rel="noopener"><i>🗺️</i>Amap</a>`:""}${gm?`<a class="btn" href="${esc(gm)}" target="_blank" rel="noopener"><i>📍</i>${esc(mapName(gm))}</a>`:""}${zh?`<button class="btn" data-copy="${esc(zh)}"><i>📋</i>Copy tên TQ</button>`:""}</div>
   <label class="tick"><input type="checkbox" data-done="${id}" ${isDone?"checked":""}>Đã làm xong</label>
   </div></div></li>`;
 }
@@ -661,11 +677,7 @@ function renderCosts(){
 }
 
 /* checklist */
-function renderCheck(){
-  const n=CHECK.filter((c,i)=>chk[i]).length;
-  $("progLabel").textContent=`Đã chuẩn bị ${n}/${CHECK.length}`;$("progBar").style.width=(n/CHECK.length*100)+"%";
-  $("checkList").innerHTML=CHECK.map((c,i)=>`<li><label><input type="checkbox" data-ck="${i}" ${chk[i]?"checked":""}><span>${esc(c[0])}<small>${esc(c[1])}</small></span></label></li>`).join("");
-}
+
 
 /* tips */
 function renderTips(){
@@ -677,6 +689,9 @@ function renderTips(){
 /* ===== live itinerary from Google Sheet ===== */
 const EXTRA={"25/12":[["02:50–06:50","tr","Bay CA708 (Air China) Hà Nội → Hàng Châu","Nội Bài T2 → Tiêu Sơn T4","杭州萧山国际机场 T4","Mã đặt chỗ: xem trong ứng dụng đặt vé. Hạ cánh 06:50 (sheet đang ghi 06:00) → các mốc buổi sáng có thể lùi 30–50 phút.",null,"","","","",""]],
 "31/12":[["14:05–16:55","tr","Bay CA755 (Air China) Thượng Hải → Hà Nội","Phố Đông T2 → Nội Bài T2","上海浦东国际机场 T2","Mã đặt chỗ: xem trong ứng dụng đặt vé. Bay 3g50p.",null,"","Nhóm về trước","","",""]]};
+let MAPCOL="";
+function mapName(u){let h="";try{h=new URL(u).hostname}catch(e){}
+  return /apple\.com$/.test(h)?"Apple Maps":/google\./.test(h)||/goo\.gl$/.test(h)?"Google Maps":/amap\.com$/.test(h)?"Amap":/baidu\.com$/.test(h)?"Baidu Maps":(MAPCOL||"Bản đồ")}
 const safeUrl=u=>/^https?:\/\//i.test(String(u||""))?String(u):"";
 const CJK=/[\u3400-\u9fff]/;
 const numV=s=>Number(String(s||"").replace(/[^\d]/g,""))||0;
@@ -709,6 +724,7 @@ function applyPlan(P){
       const cost=numV(c[13]);const unit=c[12]&&c[12]!=="—"?c[12]:"";
       cur.items.push([c[1]||"—",catOf(c,act),act,c[4]&&c[4]!=="—"?c[4]:"",zhOf(c[9])||((c[4].match(/[\u3400-\u9fff][^)]*/)||[""])[0]),c[6]||"",cost>0?cost:null,cost>0?(c[11]+(unit?" "+unit:"")):"",sticky||(isGreen(r.bg)?"Tách đoàn":""),safeUrl(r.am),safeUrl(r.gm),c[5]&&c[5]!=="—"?c[5]:""])}}
   if(!Object.keys(secs).length)return false;
+  if(Array.isArray(P.head)&&P.head[8])MAPCOL=String(P.head[8]).replace(/\(.*?\)/g,"").trim();
   DAYS.forEach(d=>{const S=secs[d.key];if(!S)return;
     S.forEach(s=>{(EXTRA[d.key]&&S.length===1?EXTRA[d.key]:[]).forEach(e=>{if(!s.items.some(i=>i[2]===e[2]))s.items.push(e)});let k=-1;s.items.forEach(i=>{const v=tStart(i[0]);k=v<9999?v:k;i.k=k+(v<9999?0:0.5)});s.items.sort((a,b)=>a.k-b.k)});
     const tot=s=>s.total!=null?s.total:s.items.reduce((t,i)=>t+(i[6]||0),0);
@@ -884,6 +900,61 @@ renderForm();renderSet();renderX();sync();
 setInterval(()=>{if(view==="ct"&&!document.hidden)sync()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="ct")sync()});
 
+/* ===== shared checklist ===== */
+var CK=ls.get("ck2",null);
+if(!Array.isArray(CK)){CK=CHECK.map((c,i)=>({id:"d"+i,t:c[0],n:c[1],done:!!chk[i],by:"",dby:"",ord:i,dt:chk[i]?1:0,upd:chk[i]?Date.now():0,synced:false,srv:false,seed:true}));ls.set("ck2",CK)}
+let ckSyncing=false,ckErr="",ckLast=ls.get("ckLast",0),ckArm=null;
+const saveCk=()=>ls.set("ck2",CK);
+const ckLive=()=>CK.filter(x=>!x.del);
+function renderCheck(){
+  const L=ckLive(),n=L.filter(x=>x.done).length;
+  $("progLabel").textContent=`Đã xong ${n}/${L.length}`;$("progBar").style.width=(L.length?n/L.length*100:0)+"%";
+  const open=L.filter(x=>!x.done).sort((a,b)=>a.ord-b.ord),dn=L.filter(x=>x.done).sort((a,b)=>(a.dt||0)-(b.dt||0));
+  const li=x=>`<li class="${x.done?"done":""}${x.synced?"":" pend"}"><label><input type="checkbox" data-ckid="${esc(x.id)}" ${x.done?"checked":""}><span>${esc(x.t)}${x.n?`<small>${esc(x.n)}</small>`:""}<small class="ckm">${x.done&&x.dby?"✓ "+esc(x.dby)+" đã xong":""}${!x.done&&x.by?"Thêm bởi "+esc(x.by):""}${onGH&&cfg.url&&cfg.key&&!x.synced?" · ⏳ chờ gửi":""}</small></span></label><button class="ckdel${ckArm===x.id?" arm":""}" data-ckdel="${esc(x.id)}" aria-label="Xóa">${ckArm===x.id?"Xóa?":"✕"}</button></li>`;
+  $("checkList").innerHTML=open.map(li).join("")+(dn.length?`<li class="ckdiv">Đã xong (${dn.length})</li>`+dn.map(li).join(""):"")||`<li class="empty">Chưa có việc nào.</li>`;
+  const p=CK.filter(x=>!x.synced).length;
+  $("ckStat").textContent=!onGH?"ℹ️ Đang lưu trên máy này. Mở bằng link GitHub để đồng bộ với Google Sheet."
+    :!cfg.url||!cfg.key?"⚪ Chưa kết nối Google Sheet – nhập mã nhóm ở mục 💸 Chi tiêu → ⚙️ Kết nối"
+    :ckSyncing?"⏳ Đang đồng bộ…":ckErr?"⚠️ "+ckErr+(p?` · ${p} việc chờ gửi`:""):p?`⏳ ${p} việc chờ gửi`
+    :"✅ Đã đồng bộ với Sheet"+(ckLast?" lúc "+new Date(ckLast).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):"");
+}
+function addCk(){const t=$("ckNew").value.trim(),n=$("ckNote").value.trim();if(!t){$("ckNew").focus();return}
+  const now=Date.now();CK.push({id:uid(),t,n,done:false,by:cfg.me||"",dby:"",ord:now,dt:0,upd:now,synced:false,srv:false});
+  $("ckNew").value="";$("ckNote").value="";saveCk();renderCheck();tabs();syncCk();toast("Đã thêm: "+t)}
+async function syncCk(manual){
+  if(!onGH||ckSyncing)return renderCheck();
+  if(!cfg.url||!cfg.key)return renderCheck();
+  if(!navigator.onLine){ckErr="Đang offline, sẽ gửi khi có mạng";return renderCheck()}
+  ckSyncing=true;ckErr="";renderCheck();
+  try{
+    if(CK.length&&CK.every(x=>x.seed&&!x.synced&&!x.upd)){const r0=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:cfg.key,type:"check",items:[]})});const j0=await r0.json();
+      if(j0&&j0.ok&&(j0.items||[]).length){CK=[]}}
+  }catch(e){}
+  const pend=CK.filter(x=>!x.synced),sent={};pend.forEach(x=>sent[x.id]=x.upd);
+  try{
+    const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:cfg.key,type:"check",items:pend.map(x=>({id:x.id,t:x.t,n:x.n||"",done:!!x.done,by:x.by||"",dby:x.dby||"",ord:x.ord,dt:x.dt||0,upd:x.upd,del:!!x.del}))})});
+    const res=await r.json();
+    if(!res||!res.ok)ckErr=(res&&res.error)||"Sheet báo lỗi";
+    else{const fresh=CK.filter(x=>!x.synced&&(!(x.id in sent)||x.upd>sent[x.id])),fid=new Set(fresh.map(x=>x.id));
+      CK=(res.items||[]).filter(s=>s&&s.id&&!fid.has(String(s.id))).map(s=>({id:String(s.id),t:String(s.t||""),n:String(s.n||""),done:!!s.done,by:String(s.by||""),dby:String(s.dby||""),ord:Number(s.ord)||0,dt:Number(s.dt)||0,upd:Number(s.upd)||0,synced:true,srv:true})).concat(fresh);
+      saveCk();ckLast=Date.now();ls.set("ckLast",ckLast);if(manual)toast("Đã đồng bộ checklist")}
+  }catch(e){ckErr="Chưa gửi được, kiểm tra mạng"}
+  ckSyncing=false;renderCheck();tabs();
+}
+document.addEventListener("click",e=>{const T=e.target;let b;if(!T.closest("#v-ck"))return;
+  if(T.id==="ckAdd")return addCk();
+  if(T.closest("#ckSyncBtn"))return syncCk(true);
+  if(b=T.closest("[data-ckdel]")){const id=b.dataset.ckdel;if(ckArm!==id){ckArm=id;renderCheck();setTimeout(()=>{if(ckArm===id){ckArm=null;renderCheck()}},4000);return}
+    ckArm=null;const x=CK.find(y=>y.id===id);if(x){if(x.srv){x.del=true;x.synced=false;x.upd=Date.now()}else CK=CK.filter(y=>y.id!==id)}saveCk();renderCheck();tabs();syncCk();return}
+});
+document.addEventListener("change",e=>{const T=e.target;if(!T.dataset.ckid)return;const x=CK.find(y=>y.id===T.dataset.ckid);if(!x)return;
+  x.done=T.checked;x.dby=T.checked?(cfg.me||""):"";x.dt=T.checked?Date.now():0;x.upd=Date.now();x.synced=false;saveCk();
+  const li=T.closest("li");li.classList.toggle("done",T.checked);setTimeout(()=>{renderCheck();tabs()},350);syncCk()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="ckNew"||e.target.id==="ckNote")){e.preventDefault();addCk()}});
+addEventListener("online",()=>syncCk());
+setInterval(()=>{if(view==="ck"&&!document.hidden)syncCk()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="ck")syncCk()});
+
 let tt;function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),1800)}
 
 document.addEventListener("click",e=>{
@@ -905,14 +976,13 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{const T=e.target;
   if(T.dataset.done){done[T.dataset.done]=T.checked;ls.set("done",done);T.closest(".card").classList.toggle("done",T.checked)}
-  if(T.dataset.ck!=null){chk[T.dataset.ck]=T.checked;ls.set("chk",chk);renderCheck();tabs()}
 });
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches?.(".stat[data-go],.fold-head")){e.preventDefault();e.target.click();return}if(view!=="lt"||e.target.closest("input"))return;
   if(e.key==="ArrowRight"&&day<DAYS.length-1){day++;cat="all";renderDay()}
   if(e.key==="ArrowLeft"&&day>0){day--;cat="all";renderDay()}
   if(e.key==="Escape")$("sheet").classList.remove("on")});
 
-stats();tabs();renderDay();renderTodo();renderInfo();renderCosts();renderCheck();renderTips();planStat();loadPlan();
+stats();tabs();renderDay();renderTodo();renderInfo();renderCosts();renderCheck();renderTips();planStat();loadPlan();syncCk();
 }
 </script>
 </body>

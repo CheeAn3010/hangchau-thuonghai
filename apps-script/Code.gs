@@ -95,7 +95,8 @@ function readPlan() {
     if (!c.join('')) continue;
     rows.push({ c: c, am: link(i, 7), gm: link(i, 8), bg: bg[i][3] });
   }
-  return { ok: true, at: Utilities.formatDate(new Date(), TZ, 'HH:mm dd/MM/yyyy'), rate: vals[1] ? vals[1][1] : '', rows: rows };
+  return { ok: true, at: Utilities.formatDate(new Date(), TZ, 'HH:mm dd/MM/yyyy'), rate: vals[1] ? vals[1][1] : '',
+    head: vals[start] || [], rows: rows };
 }
 
 function doPost(e) {
@@ -105,6 +106,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    if (body.type === 'check') return out(handleCheck(body.items || []));
     let sh = SpreadsheetApp.getActive().getSheetByName(TAB);
     if (!sh) { setup(); sh = SpreadsheetApp.getActive().getSheetByName(TAB); }
     (body.items || []).forEach(function (it) { apply(sh, it); });
@@ -159,6 +161,65 @@ function readAll(sh) {
         note: String(v[9]), by: String(v[10]), upd: Number(v[12]) || 0
       };
     });
+}
+
+/* ===== Checklist dùng chung ===== */
+const CK_TAB = 'Checklist';
+const CK_HEAD = ['ID', 'Việc', 'Ghi chú', 'Xong', 'Người thêm', 'Người đánh dấu xong', 'Cập nhật lúc', 'ord', 'dt', 'upd'];
+
+function ckSheet() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(CK_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(CK_TAB, ss.getSheets().length);
+    sh.getRange(1, 1, 1, CK_HEAD.length).setValues([CK_HEAD]).setFontWeight('bold').setBackground('#fde1ec');
+    sh.setFrozenRows(1);
+    sh.getRange('A:A').setNumberFormat('@');
+    sh.setColumnWidth(2, 280); sh.setColumnWidth(3, 220);
+    sh.hideColumns(1); sh.hideColumns(8, 3);
+  }
+  return sh;
+}
+
+function handleCheck(items) {
+  const sh = ckSheet();
+  items.forEach(function (it) {
+    if (!it || !it.id) return;
+    const last = sh.getLastRow();
+    const ids = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+    const idx = ids.indexOf(String(it.id));
+    const r = idx >= 0 ? idx + 2 : -1;
+    if (it.del) { if (r > 0) sh.deleteRow(r); return; }
+    if (!String(it.t || '').trim()) return;
+    const row = [String(it.id), String(it.t), String(it.n || ''), !!it.done, String(it.by || ''), String(it.dby || ''),
+      Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), Number(it.ord) || Date.now(), Number(it.dt) || 0, Number(it.upd) || Date.now()];
+    if (r > 0) {
+      const old = Number(sh.getRange(r, 10).getValue()) || 0;
+      if (row[9] >= old) sh.getRange(r, 1, 1, row.length).setValues([row]);
+    } else sh.appendRow(row);
+  });
+  const last = sh.getLastRow();
+  if (last > 1) {
+    sh.getRange(2, 4, last - 1, 1).insertCheckboxes();
+    if (last > 2) sh.getRange(2, 1, last - 1, CK_HEAD.length).sort([{ column: 4, ascending: true }, { column: 8, ascending: true }, { column: 9, ascending: true }]);
+  }
+  return { ok: true, items: readCk(sh) };
+}
+
+/** Đọc checklist; dòng thêm tay trong sheet (chưa có ID) được tự gán ID. Tick trực tiếp trong sheet cũng được. */
+function readCk(sh) {
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const rng = sh.getRange(2, 1, last - 1, CK_HEAD.length), v = rng.getValues();
+  let changed = false;
+  v.forEach(function (r, i) {
+    if (!r[0] && String(r[1]).trim()) { r[0] = 'r' + Date.now().toString(36) + i; r[7] = r[7] || Date.now() + i; changed = true; }
+  });
+  if (changed) rng.setValues(v);
+  return v.filter(function (r) { return r[0] && String(r[1]).trim(); }).map(function (r) {
+    return { id: String(r[0]), t: String(r[1]), n: String(r[2]), done: r[3] === true || String(r[3]).toUpperCase() === 'TRUE',
+      by: String(r[4]), dby: String(r[5]), ord: Number(r[7]) || 0, dt: Number(r[8]) || 0, upd: Number(r[9]) || 0 };
+  });
 }
 
 function out(o) {
