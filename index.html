@@ -335,7 +335,7 @@ footer{margin-top:26px;font-size:13px;color:var(--muted)}
   <nav class="vtabs" id="vtabs" role="tablist"></nav>
 
   <section class="view v-lt" id="v-lt">
-    <div class="vhead"><div class="vh-ico">📅</div><div><h2 class="vh-t">Lịch trình</h2><p class="vh-s">Mẹo: phím ← → để đổi ngày</p></div></div>
+    <div class="vhead"><div class="vh-ico">📅</div><div><h2 class="vh-t">Lịch trình</h2><p class="vh-s" id="planStat">Mẹo: phím ← → để đổi ngày</p></div></div>
     <div class="days" id="days"></div>
     <div id="dayHead"></div>
     <div id="wxBox"></div>
@@ -412,7 +412,7 @@ const fmt=n=>Math.round(n).toLocaleString("vi-VN");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem("hz-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("hz-"+k,JSON.stringify(v))}catch(e){}}};
 const CAT={mv:["🚕","Di chuyển"],see:["🏯","Tham quan"],eat:["🥢","Ăn uống"],shop:["🛍️","Mua sắm"],rest:["🛏️","Nghỉ ngơi"],ks:["🏨","Khách sạn"],tr:["🚄","Bay / tàu"]};
-const AT="杭州西湖湖滨亚朵酒店",GC="上海 北京西路55号 Green Court";
+const AT="杭州西湖湖滨龙翔桥地铁站亚朵酒店",GC="上海绿地服务公寓 人民广场";
 const VIEWS=[["lt","📅","Lịch trình"],["ct","💸","Chi tiêu"],["dt","📝","Đặt trước"],["tt","🏨","Thông tin"],["cp","💰","Chi phí"],["ck","✅","Checklist"],["ly","💡","Lưu ý"]];
 
 const DAYS=[
@@ -507,10 +507,10 @@ groups:[{name:"Nhóm Disneyland",desc:"Cả ngày ở công viên, xem pháo hoa
 ["15:15–17:30","shop","Dạo ngõ Điền Tử Phường, tiệm thủ công, cafe","Điền Tử Phường","田子坊","Vào cửa miễn phí; đồ uống ~¥35/người (ước tính).",105,"3 người"],
 ["17:30–19:00","eat","Ăn tối tại TTTM Nhật Nguyệt Quang (cạnh Điền Tử Phường)","Trên ga metro 打浦桥","日月光中心 打浦桥","Nhiều nhà hàng để chọn (giá ước tính).",240,"3 người"]]}]},
 {d:31,w:"T5",wd:"Thứ Năm",e:"✈️",d1:"#e2d6ff",d2:"#ffe6cf",city:"Thượng Hải → Hà Nội",range:"14:05–16:55",title:"Trả phòng, bay về Hà Nội",stay:"Green Court Residence: đặt 28/12 – 31/12 (3 đêm)",
-notes:["Chuyến CA755 cất cánh 14:05 từ sân bay Phố Đông (PVG) nhà ga T2, không phải Hồng Kiều.","Nên có mặt ở sân bay sớm vì là chuyến quốc tế (gợi ý chung: trước khoảng 2–3 tiếng).","Có thể làm thủ tục trực tuyến trong ứng dụng đặt vé."],items:[
+notes:["Nhóm về trước (2 người lớn + bé 7 tuổi): CA755 cất cánh 14:05 từ sân bay Phố Đông (PVG) T2, ra sân bay lúc 10:30.","Nhóm ở lại (2 người lớn + bé 12 tuổi): báo khách sạn gia hạn đêm 31/12.","Tối 31/12 nên về khách sạn trước 20:00; khu Bến Thượng Hải kiểm soát đám đông rất chặt."],items:[
 ["Sáng","ks","Thu dọn, trả phòng Green Court Residence","55 Beijing Xi Rd, Hoàng Phố",GC,"Đặt phòng 28/12 – 31/12 (3 đêm). Sheet chưa có giờ ra sân bay."],
 ["14:05–16:55","tr","Bay CA755 (Air China) Thượng Hải → Hà Nội","Phố Đông T2 → Nội Bài T2","上海浦东国际机场 T2","Mã đặt chỗ: xem trong ứng dụng đặt vé. Bay 3g50p."]]},
-{d:1,m:1,w:"T6",wd:"Thứ Sáu",e:"🏠",d1:"#d6f0e2",d2:"#e2d6ff",city:"Hà Nội",range:"",title:"Cần xác nhận: còn ai ở lại tới 01/01?",stay:"",empty:"Ảnh đặt chỗ cho thấy cả 2 mã đặt chỗ đều bay về chuyến CA755 ngày 31/12. Sheet cũ ghi 2 người lớn + bé 12 tuổi ở thêm 1 đêm và về ngày 01/01 – cần xác nhận lại."}
+{d:1,m:1,w:"T6",wd:"Thứ Sáu",e:"🏠",d1:"#d6f0e2",d2:"#e2d6ff",city:"Hà Nội",range:"",title:"Nhóm ở lại về Hà Nội",stay:"",notes:["Chưa có giờ bay về ngày 01/01 – bổ sung vào sheet khi chốt.","Có mặt ở sân bay Phố Đông trước khoảng 2,5 tiếng."],empty:"Ảnh đặt chỗ cho thấy cả 2 mã đặt chỗ đều bay về chuyến CA755 ngày 31/12. Sheet cũ ghi 2 người lớn + bé 12 tuổi ở thêm 1 đêm và về ngày 01/01 – cần xác nhận lại."}
 ];
 DAYS.forEach((x,i)=>{x.i=i;x.m=x.m||12;x.y=x.m===1?2027:2026;x.key=String(x.d).padStart(2,"0")+"/"+String(x.m).padStart(2,"0")});
 
@@ -589,16 +589,16 @@ function go(v,scroll){view=v;ls.set("view",v);tabs();$("sheet").classList.remove
 /* itinerary */
 function curItems(D){if(D.groups)return D.groups[grp].items;return D.items||[]}
 function card(x,i){
-  const [t,c,a,p,zh,n,cost,q,g]=x,id=day+"-"+(D().groups?grp+"-":"")+i,isDone=!!done[id];
+  const [t,c,a,p,zh,n,cost,q,g,am,gm,mv]=x,id=day+"-"+(D().groups?grp+"-":"")+i,isDone=!!done[id];
   return `<li class="card cat-${c} folded${isDone?" done":""}" style="--i:${i}" data-id="${id}">
   <div class="time">${esc(t)}</div><div class="body">
   <div class="fold-head" role="button" tabindex="0" aria-expanded="false"><div class="fh-t"><h3>${esc(a)}</h3><span class="tag">${CAT[c][0]} ${CAT[c][1]}</span>${g?`<span class="tag grp">👥 ${esc(g)}</span>`:""}</div><span class="fh-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-  <p class="sum">📍 ${esc(p)}</p>
+  ${p?`<p class="sum">📍 ${esc(p)}</p>`:""}
   <div class="full">
   ${zh?`<div class="zhbox"><b>🗣️ Tên tiếng Trung (đưa tài xế / dán vào app)</b><span class="zh">${esc(zh)}</span></div>`:""}
-  ${n?`<p class="how"><b>Ghi chú: </b>${esc(n)}</p>`:""}
+  ${mv?`<p class="how"><b>Di chuyển: </b>${esc(mv)}</p>`:""}${n?`<p class="how"><b>Ghi chú: </b>${esc(n)}</p>`:""}
   <div class="acts">${cost!=null&&cost!==""?`<span class="price">¥${fmt(cost)} <span>· ${esc(q)} · ${fmt(cost*R)} đ</span></span>`:""}
-  ${zh?`<a class="btn" href="https://uri.amap.com/search?keyword=${encodeURIComponent(zh)}" target="_blank" rel="noopener"><i>🗺️</i>Bản đồ</a><button class="btn" data-copy="${esc(zh)}"><i>📋</i>Copy tên TQ</button>`:""}</div>
+  ${am||zh?`<a class="btn" href="${esc(am||"https://uri.amap.com/search?keyword="+encodeURIComponent(zh))}" target="_blank" rel="noopener"><i>🗺️</i>Amap</a>`:""}${gm?`<a class="btn" href="${esc(gm)}" target="_blank" rel="noopener"><i>📍</i>Google Maps</a>`:""}${zh?`<button class="btn" data-copy="${esc(zh)}"><i>📋</i>Copy tên TQ</button>`:""}</div>
   <label class="tick"><input type="checkbox" data-done="${id}" ${isDone?"checked":""}>Đã làm xong</label>
   </div></div></li>`;
 }
@@ -642,8 +642,8 @@ function renderTodo(){
 /* info */
 function renderInfo(){
   $("wxTable").innerHTML=`<thead><tr><th>Ngày</th><th>Nơi</th><th class="n">Nhiệt độ</th><th class="n">Mưa</th></tr></thead><tbody>${DAYS.map(d=>{const w=WX[d.key];return `<tr><td>${wIco(w)} ${d.key}</td><td>${esc(w[0])}</td><td class="n">${t0(w[1])}–${t0(w[2])}°C</td><td class="n">${w[5]}/11 năm</td></tr>`}).join("")}</tbody>`;
-  const H=[["Atour Hồ Tân, Hàng Châu","25/12 – 28/12 · 3 đêm","杭州西湖湖滨亚朵酒店","杭州 中河中路228号 (Jingjin Mansion)","#1a9a8e"],
-  ["Green Court Residence People's Square, Thượng Hải","28/12 – 31/12 · 3 đêm","","黄浦区 北京西路55号","#2f7fd1"]];
+  const H=[["Atour Hồ Tân, Hàng Châu (杭州西湖湖滨龙翔桥地铁站亚朵酒店)","25/12 – 28/12 · 3 đêm","","杭州 中河中路228号 (Jingjin Mansion)","#1a9a8e"],
+  ["Green Court Residence People's Square, Thượng Hải (上海绿地服务公寓 人民广场)","28/12 – 31/12 · 3 đêm, nhóm ở lại gia hạn đêm 31/12","","黄浦区 北京西路55号","#2f7fd1"]];
   $("hotels").innerHTML=H.map(h=>`<div class="panel hotel" style="--pc:${h[4]}"><h3>${esc(h[1])}</h3><h4>${esc(h[0])}</h4><div class="addr">${esc(h[3])}</div><div class="acts"><button class="btn" data-copy="${esc(h[3])}"><i>📋</i>Copy địa chỉ</button><a class="btn" href="https://uri.amap.com/search?keyword=${encodeURIComponent(h[3])}" target="_blank" rel="noopener"><i>🗺️</i>Bản đồ</a></div><p class="muted" style="margin:8px 0 0">Giá phòng, mã đặt phòng: [....] (sheet chưa ghi).</p></div>`).join("");
 }
 
@@ -654,7 +654,7 @@ function renderCosts(){
   DAYS.forEach(d=>(d.groups?d.groups.flatMap(g=>g.items):d.items||[]).forEach(i=>{if(i[6])all[i[1]]=(all[i[1]]||0)+i[6]}));
   const sum=rows.reduce((a,r)=>a+r[1],0),max=Math.max(...rows.map(r=>r[1]));
   const cs=Object.entries(all).sort((a,b)=>b[1]-a[1]),cmax=cs[0][1];
-  $("costs").innerHTML=`<div class="panel" style="--pc:#2b9a5f"><h3>💵 Tổng tạm tính</h3><div class="big">${fmt(sum*R)} đ</div><div class="muted">≈ ¥${fmt(sum)} · 25/12 – 30/12 · chưa gồm khách sạn, vé máy bay</div></div>
+  $("costs").innerHTML=`<div class="panel" style="--pc:#2b9a5f"><h3>💵 Tổng tạm tính</h3><div class="big">${fmt(sum*R)} đ</div><div class="muted">≈ ¥${fmt(sum)} · cả chuyến · chưa gồm khách sạn, vé máy bay</div></div>
   <div class="panel" style="--pc:#2f7fd1"><h3>📅 Theo ngày</h3><div class="bars">${rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><span class="tr"><i style="width:${r[1]/max*100}%"></i></span><b>¥${fmt(r[1])}</b></div>`).join("")}</div><p class="muted" style="margin:10px 0 0">🏰 Nhóm Disneyland · 🏙️ Nhóm thành phố (trang tự cộng vì sheet chưa có dòng tổng). Ngày 26/12 gồm cả Cung Yến và bữa tối nhóm Tuấn + 2 bé.</p></div>
   <div class="panel" style="--pc:#c9306f"><h3>🧾 Theo loại</h3><div class="bars">${cs.map(([k,v])=>`<div class="bar cat-${k}" style="--pc:var(--cat)"><span>${CAT[k][0]} ${CAT[k][1]}</span><span class="tr"><i style="width:${v/cmax*100}%"></i></span><b>${fmt(v*R)} đ</b></div>`).join("")}</div></div>
   <div class="panel" style="--pc:#b8860b"><h3>💱 Tỷ giá</h3><p style="margin:6px 0 0">Sheet dùng <b>1 ¥ = 4.000 đ</b>. Giá ghi “ước tính” trong sheet là tạm tính.</p></div>`;
@@ -672,6 +672,65 @@ function renderTips(){
   const g=[...new Set(TIPS.map(t=>t[1]))];
   $("tipBar").innerHTML=`<button class="chip" data-tip="all" aria-pressed="${tipf==="all"}">Tất cả</button>`+g.map(x=>`<button class="chip" data-tip="${esc(x)}" aria-pressed="${tipf===x}">${TIPS.find(t=>t[1]===x)[0]} ${esc(x)}</button>`).join("");
   $("tipList").innerHTML=TIPS.filter(t=>tipf==="all"||t[1]===tipf).map(t=>`<li><span class="d">${esc(t[2])}</span>${esc(t[3])}</li>`).join("");
+}
+
+/* ===== live itinerary from Google Sheet ===== */
+const EXTRA={"25/12":[["02:50–06:50","tr","Bay CA708 (Air China) Hà Nội → Hàng Châu","Nội Bài T2 → Tiêu Sơn T4","杭州萧山国际机场 T4","Mã đặt chỗ: xem trong ứng dụng đặt vé. Hạ cánh 06:50 (sheet đang ghi 06:00) → các mốc buổi sáng có thể lùi 30–50 phút.",null,"","","","",""]],
+"31/12":[["14:05–16:55","tr","Bay CA755 (Air China) Thượng Hải → Hà Nội","Phố Đông T2 → Nội Bài T2","上海浦东国际机场 T2","Mã đặt chỗ: xem trong ứng dụng đặt vé. Bay 3g50p.",null,"","Nhóm về trước","","",""]]};
+const safeUrl=u=>/^https?:\/\//i.test(String(u||""))?String(u):"";
+const CJK=/[\u3400-\u9fff]/;
+const numV=s=>Number(String(s||"").replace(/[^\d]/g,""))||0;
+const tStart=t=>{const m=String(t).match(/(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):9999};
+function zhOf(s){s=String(s||"").replace(/^Tìm theo tên[^:]*:\s*/,"").replace(/\s*\(([^)]*)\)/g,(m,x)=>CJK.test(x)?m:"").trim();return CJK.test(s)&&s!=="—"?s:""}
+function isGreen(hex){const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex||"");if(!m)return false;const[r,g,b]=[1,2,3].map(i=>parseInt(m[i],16));return g>r+8&&g>b+4&&g<250}
+function catOf(c,act){const a=act.toLowerCase(),k=c[15]||"";
+  if(/bay |sân bay|tàu cao tốc|hạ cánh/.test(a))return "tr";
+  if(k==="Ăn uống")return /dạo|mua/.test(a)&&!/ăn|cafe|kem|trà/.test(a)?"shop":"eat";
+  if(k==="Di chuyển")return "mv";
+  if(k==="Vé tham quan")return "see";
+  if(/trả phòng|nhận phòng|check-in|gửi hành lý/.test(a))return "ks";
+  if(/nghỉ/.test(a))return "rest";
+  if(/mua|chợ|dạo phố/.test(a))return "shop";
+  if(/^ăn|ăn sáng|ăn trưa|ăn tối/.test(a))return "eat";
+  return "see"}
+const niceAct=a=>a.replace(/^(ĂN SÁNG|ĂN TRƯA|ĂN TỐI|ĂN)(\s*[:])/,(m,x,y)=>x.charAt(0)+x.slice(1).toLowerCase()+y);
+function applyPlan(P){
+  if(!P||!Array.isArray(P.rows)||!P.rows.length)return false;
+  const secs={};let cur=null,sticky="";
+  for(const r of P.rows){const c=(r.c||[]).map(v=>String(v??"").trim());
+    const d0=c[0]||"";
+    if(/^\d{2}\/\d{2}/.test(d0)&&!c[1]&&!c[3]&&/–/.test(d0)){const key=d0.slice(0,5),title=d0.split(/\s–\s/).slice(1).join(" – ").trim();
+      const gm=title.match(/\((Nhóm[^)]*)\)/);cur={key,title:title.replace(/\s*\(Nhóm[^)]*\)/,"").trim(),gname:gm?gm[1]:"",items:[],total:null};(secs[key]=secs[key]||[]).push(cur);sticky="";continue}
+    if(!cur)continue;
+    if(!d0&&!c[3]&&c[13]){if(cur.total==null)cur.total=numV(c[13]);continue}
+    if(/^\d{2}\/\d{2}/.test(d0)&&c[3]){
+      const act=niceAct(c[3]);const sm=act.match(/^NHÓM ([^(:]+?)\s*\(/i);if(sm)sticky="Nhóm "+sm[1].trim().toLowerCase();
+      const cost=numV(c[13]);const unit=c[12]&&c[12]!=="—"?c[12]:"";
+      cur.items.push([c[1]||"—",catOf(c,act),act,c[4]&&c[4]!=="—"?c[4]:"",zhOf(c[9])||((c[4].match(/[\u3400-\u9fff][^)]*/)||[""])[0]),c[6]||"",cost>0?cost:null,cost>0?(c[11]+(unit?" "+unit:"")):"",sticky||(isGreen(r.bg)?"Tách đoàn":""),safeUrl(r.am),safeUrl(r.gm),c[5]&&c[5]!=="—"?c[5]:""])}}
+  if(!Object.keys(secs).length)return false;
+  DAYS.forEach(d=>{const S=secs[d.key];if(!S)return;
+    S.forEach(s=>{(EXTRA[d.key]&&S.length===1?EXTRA[d.key]:[]).forEach(e=>{if(!s.items.some(i=>i[2]===e[2]))s.items.push(e)});s.items.sort((a,b)=>tStart(a[0])-tStart(b[0]))});
+    const tot=s=>s.total!=null?s.total:s.items.reduce((t,i)=>t+(i[6]||0),0);
+    d.empty=undefined;
+    if(S.length>1){const old=d.groups||[];d.items=undefined;d.groups=S.map((s,i)=>({name:s.gname?s.gname.charAt(0).toUpperCase()+s.gname.slice(1):"Nhóm "+(i+1),desc:s.items.filter(x=>x[1]!=="mv").slice(0,3).map(x=>x[2].replace(/^[^:]*:\s*/,"").split(/[–(,]/)[0].trim()).join(", "),cny:tot(s),items:s.items,notes:(old[i]&&old[i].notes)||[]}));d.cny=undefined}
+    else{d.groups=undefined;d.items=S[0].items;d.cny=tot(S[0])}
+    d.title=S[0].title||d.title;
+    const all=S.flatMap(s=>s.items).map(i=>i[0]).filter(t=>/\d:\d/.test(t));
+    if(all.length){const st=all.map(tStart),en=all.map(t=>{const m=String(t).match(/(\d{1,2}:\d{2})\s*$/);return m?m[1]:""}).filter(Boolean);
+      const a=all[st.indexOf(Math.min(...st))].match(/\d{1,2}:\d{2}/)[0];const b=en.sort().pop();d.range=b?a+"–"+b:a}
+  });
+  if(grp>=(DAYS[day].groups||[]).length)grp=0;
+  planAt=P.at||"";return true;
+}
+let planAt="";
+const PLAN=ls.get("plan",null);if(PLAN)applyPlan(PLAN);
+function planStat(){const e=$("planStat");if(!e)return;e.textContent=onGH?(planAt?"🔄 Tự cập nhật từ Google Sheet · lần cuối "+planAt:"Đang lấy lịch trình mới nhất từ Google Sheet…"):"Bản trên Claude không tự cập nhật – xem bản mới nhất ở link GitHub."}
+async function loadPlan(){
+  if(!onGH||!SHEET_URL_DEFAULT)return planStat();
+  try{const r=await fetch(SHEET_URL_DEFAULT+"?action=plan");const j=await r.json();
+    if(j&&j.ok&&applyPlan(j)){ls.set("plan",j);renderDay();renderCosts();if(typeof renderForm==="function"&&!fm.edit)fillActs()}}
+  catch(e){}
+  planStat();
 }
 
 /* ===== expenses ===== */
@@ -852,7 +911,7 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
   if(e.key==="ArrowLeft"&&day>0){day--;cat="all";renderDay()}
   if(e.key==="Escape")$("sheet").classList.remove("on")});
 
-stats();tabs();renderDay();renderTodo();renderInfo();renderCosts();renderCheck();renderTips();
+stats();tabs();renderDay();renderTodo();renderInfo();renderCosts();renderCheck();renderTips();planStat();loadPlan();
 }
 </script>
 </body>

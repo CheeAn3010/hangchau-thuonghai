@@ -61,8 +61,41 @@ function setup() {
   su.setFrozenRows(1);
 }
 
-function doGet() {
+const PLAN_GID = 1047724975; // tab "Detailed December plan"
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action === 'plan') return out(readPlan());
   return out({ ok: true, msg: 'Sổ chi tiêu Hàng Châu – Thượng Hải đang chạy' });
+}
+
+/** Trả lịch trình cho trang web: giá trị hiển thị, link Amap / Google Maps, màu nền cột Hoạt động. */
+function readPlan() {
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheets().filter(function (s) { return s.getSheetId() === PLAN_GID; })[0];
+  if (!sh) return { ok: false, error: 'Không tìm thấy tab lịch trình' };
+  const rng = sh.getRange(1, 1, sh.getLastRow(), Math.min(sh.getLastColumn(), 16));
+  const vals = rng.getDisplayValues(), rich = rng.getRichTextValues(), fx = rng.getFormulas(), bg = rng.getBackgrounds();
+  const link = function (i, j) {
+    const f = fx[i][j];
+    const m = f && f.match(/HYPERLINK\(\s*"([^"]+)"/i);
+    if (m) return m[1];
+    const r = rich[i][j];
+    if (!r) return '';
+    if (r.getLinkUrl()) return r.getLinkUrl();
+    const runs = r.getRuns();
+    for (let k = 0; k < runs.length; k++) if (runs[k].getLinkUrl()) return runs[k].getLinkUrl();
+    return '';
+  };
+  let start = vals.findIndex(function (r) { return String(r[0]).trim() === 'Ngày'; });
+  if (start < 0) start = 0;
+  const rows = [];
+  for (let i = start + 1; i < vals.length; i++) {
+    const c = vals[i].map(function (v) { return String(v).trim(); });
+    if (!c.join('')) continue;
+    rows.push({ c: c, am: link(i, 7), gm: link(i, 8), bg: bg[i][3] });
+  }
+  return { ok: true, at: Utilities.formatDate(new Date(), TZ, 'HH:mm dd/MM/yyyy'), rate: vals[1] ? vals[1][1] : '', rows: rows };
 }
 
 function doPost(e) {
