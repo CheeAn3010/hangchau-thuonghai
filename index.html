@@ -676,7 +676,7 @@ function renderTips(){
 
 /* ===== expenses ===== */
 const MEM=["Tuấn","PA","C. Phương","A. Hưng"];
-const SHEET_URL_DEFAULT="";
+const SHEET_URL_DEFAULT="https://script.google.com/macros/s/AKfycbxAdU4mCk9muORCbdOrSmBzqjQf-d9MbvZ82-a8hVj61lS3UfwPZVEs7JzvTDpjFBLi/exec";
 const onGH=/github\.io$/.test(location.hostname);
 const fmtC=(v,c)=>{const s=v<0?"−":"",a=Math.abs(v);return c==="CNY"?s+"¥"+(Math.round(a*100)/100).toLocaleString("vi-VN",{maximumFractionDigits:2}):s+Math.round(a).toLocaleString("vi-VN")+" đ"};
 const isoOf=d=>d.y+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0");
