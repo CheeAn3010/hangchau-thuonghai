@@ -688,6 +688,7 @@ function catOf(c,act){const a=act.toLowerCase(),k=c[15]||"";
   if(k==="Ăn uống")return /dạo|mua/.test(a)&&!/ăn|cafe|kem|trà/.test(a)?"shop":"eat";
   if(k==="Di chuyển")return "mv";
   if(k==="Vé tham quan")return "see";
+  if(/^(cả đoàn )?dạo|mua quà/.test(a))return "shop";
   if(/trả phòng|nhận phòng|check-in|gửi hành lý/.test(a))return "ks";
   if(/nghỉ/.test(a))return "rest";
   if(/mua|chợ|dạo phố/.test(a))return "shop";
