@@ -1,0 +1,129 @@
+/**
+ * Sổ chi tiêu Hàng Châu – Thượng Hải
+ * Dán toàn bộ file này vào sheet "Shanghai 2026 Trip" > Tiện ích mở rộng > Apps Script.
+ * Mã chỉ tạo thêm 2 tab "Chi tiêu thực tế" và "Tổng hợp chi tiêu", không sửa các tab đang có.
+ * 1) Đổi GROUP_KEY thành mã nhóm của bạn (ví dụ 6 chữ số), chỉ chia cho người trong đoàn.
+ * 2) Chọn hàm setup > Chạy (cấp quyền lần đầu).
+ * 3) Triển khai > Tùy chọn triển khai mới > Ứng dụng web
+ *    - Thực thi dưới dạng: Tôi
+ *    - Người có quyền truy cập: Bất kỳ ai
+ *    Sao chép URL kết thúc bằng /exec và dán vào trang (mục Chi tiêu > Kết nối Google Sheet).
+ */
+const GROUP_KEY = 'DOI_MA_NHOM_O_DAY';
+
+const TAB = 'Chi tiêu thực tế';
+const SUM = 'Tổng hợp chi tiêu';
+const TZ = 'Asia/Ho_Chi_Minh';
+const MEMBERS = ['Tuấn', 'PA', 'C. Phương', 'A. Hưng'];
+const HEAD = ['ID', 'Ngày', 'Hoạt động', 'Số tiền', 'Tiền tệ', 'Người trả', 'Người tham gia',
+  'Số người', 'Mỗi người', 'Ghi chú', 'Người nhập', 'Cập nhật lúc', 'upd'];
+const C = { id: 1, date: 2, act: 3, amt: 4, cur: 5, payer: 6, parts: 7, n: 8, each: 9, note: 10, by: 11, at: 12, upd: 13 };
+
+function setup() {
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(TAB) || ss.insertSheet(TAB, ss.getSheets().length);
+  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD])
+    .setFontWeight('bold').setBackground('#ede7ff').setFontColor('#2b2540');
+  sh.setFrozenRows(1);
+  sh.getRange('A:A').setNumberFormat('@');
+  sh.getRange('B2:B').setNumberFormat('dd/mm/yyyy');
+  sh.getRange('D2:D').setNumberFormat('#,##0.##');
+  sh.getRange('I2:I').setNumberFormat('#,##0.##');
+  sh.getRange('M:M').setNumberFormat('0');
+  sh.setColumnWidth(3, 260); sh.setColumnWidth(7, 220); sh.setColumnWidth(10, 200);
+  sh.hideColumns(C.id); sh.hideColumns(C.upd);
+
+  const su = ss.getSheetByName(SUM) || ss.insertSheet(SUM, ss.getSheets().length);
+  su.clear();
+  su.getRange(1, 1, 1, 7).setValues([['Thành viên', 'Đã trả ¥', 'Phải chịu ¥', 'Còn lại ¥',
+    'Đã trả VND', 'Phải chịu VND', 'Còn lại VND']])
+    .setFontWeight('bold').setBackground('#ede7ff');
+  const T = "'" + TAB + "'!";
+  MEMBERS.forEach(function (m, i) {
+    const r = i + 2;
+    su.getRange(r, 1).setValue(m);
+    ['¥', 'VND'].forEach(function (c, j) {
+      const col = 2 + j * 3;
+      const L = function (n) { return String.fromCharCode(64 + n); };
+      su.getRange(r, col).setFormula('=SUMIFS(' + T + 'D2:D,' + T + 'E2:E,"' + c + '",' + T + 'F2:F,$A' + r + ')');
+      su.getRange(r, col + 1).setFormula('=SUMPRODUCT((' + T + 'E2:E="' + c + '")*ISNUMBER(SEARCH(", "&$A' + r + '&",",", "&' + T + 'G2:G&","))*' + T + 'I2:I)');
+      su.getRange(r, col + 2).setFormula('=' + L(col) + r + '-' + L(col + 1) + r);
+    });
+  });
+  su.getRange(2, 2, MEMBERS.length, 6).setNumberFormat('#,##0.##');
+  su.getRange(MEMBERS.length + 3, 1).setValue('Còn lại > 0: được nhận lại · Còn lại < 0: cần trả thêm. ¥ và VND tính riêng, không quy đổi.')
+    .setFontStyle('italic');
+  su.setColumnWidth(1, 120);
+  su.setFrozenRows(1);
+}
+
+function doGet() {
+  return out({ ok: true, msg: 'Sổ chi tiêu Hàng Châu – Thượng Hải đang chạy' });
+}
+
+function doPost(e) {
+  let body;
+  try { body = JSON.parse(e.postData.contents); } catch (x) { return out({ ok: false, error: 'Dữ liệu gửi lên không hợp lệ' }); }
+  if (String(body.key || '') !== GROUP_KEY) return out({ ok: false, error: 'Sai mã nhóm' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    let sh = SpreadsheetApp.getActive().getSheetByName(TAB);
+    if (!sh) { setup(); sh = SpreadsheetApp.getActive().getSheetByName(TAB); }
+    (body.items || []).forEach(function (it) { apply(sh, it); });
+    const last = sh.getLastRow();
+    if (last > 2) sh.getRange(2, 1, last - 1, HEAD.length).sort([{ column: C.date, ascending: true }, { column: C.upd, ascending: true }]);
+    return out({ ok: true, items: readAll(sh), url: SpreadsheetApp.getActive().getUrl() });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function findRow(sh, id) {
+  const last = sh.getLastRow();
+  if (last < 2) return -1;
+  const ids = sh.getRange(2, C.id, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return i + 2;
+  return -1;
+}
+
+function apply(sh, it) {
+  if (!it || !it.id) return;
+  const r = findRow(sh, it.id);
+  if (it.del) { if (r > 0) sh.deleteRow(r); return; }
+  const parts = (it.parts || []).map(String).filter(String);
+  const amt = Number(it.amt) || 0;
+  if (!parts.length || amt <= 0) return;
+  const p = String(it.date || '').split('-');
+  const date = p.length === 3 ? new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])) : '';
+  const row = [String(it.id), date, String(it.act || ''), amt, it.cur === 'CNY' ? '¥' : 'VND',
+    String(it.payer || ''), parts.join(', '), parts.length, amt / parts.length,
+    String(it.note || ''), String(it.by || ''), Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), Number(it.upd) || Date.now()];
+  if (r > 0) {
+    const old = Number(sh.getRange(r, C.upd).getValue()) || 0;
+    if (row[12] >= old) sh.getRange(r, 1, 1, row.length).setValues([row]);
+  } else {
+    sh.appendRow(row);
+  }
+}
+
+function readAll(sh) {
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, HEAD.length).getValues()
+    .filter(function (v) { return v[0] !== ''; })
+    .map(function (v) {
+      const d = v[C.date - 1];
+      return {
+        id: String(v[0]),
+        date: d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : String(d),
+        act: String(v[2]), amt: Number(v[3]) || 0, cur: v[4] === '¥' ? 'CNY' : 'VND',
+        payer: String(v[5]), parts: String(v[6]).split(',').map(function (s) { return s.trim(); }).filter(String),
+        note: String(v[9]), by: String(v[10]), upd: Number(v[12]) || 0
+      };
+    });
+}
+
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
