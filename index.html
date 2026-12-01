@@ -264,6 +264,14 @@ footer{margin-top:26px;font-size:13px;color:var(--muted)}
 .checks .ckm:empty{display:none}
 .ckdel{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);min-width:40px;min-height:40px;border-radius:10px;font-weight:800}
 .ckdel.arm{background:var(--urg);color:#fff;padding:0 10px}
+.ckh{position:absolute;left:2px;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:46px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:10px}
+.ckh:active{cursor:grabbing;color:var(--va,#c9306f)}
+.checks li[data-open] label{padding-left:40px}
+.checks li.dragging{z-index:10}
+.checks li.dragging label{box-shadow:0 16px 32px -12px rgba(70,45,140,.55);border-color:#c9306f;background:var(--surface)}
+.checks li:not(.dragging){transition:transform .15s}
+body.ckdragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
+.ckhint{font-size:13px;color:var(--muted);margin:-4px 0 8px}
 .ckdiv{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 0}
 .v-ck .xcard{--va:#c9306f}
 /* fab + sheet */
@@ -402,6 +410,7 @@ footer{margin-top:26px;font-size:13px;color:var(--muted)}
       <div class="acts"><button type="button" class="pbtn" id="ckAdd">Thêm vào checklist</button></div></div>
     <h3 id="progLabel" style="font-size:16px"></h3>
     <div class="prog"><i id="progBar"></i></div>
+    <p class="ckhint">Giữ ⠿ rồi kéo lên xuống để đổi thứ tự.</p>
     <ul class="checks" id="checkList"></ul>
   </section>
 
@@ -910,7 +919,7 @@ function renderCheck(){
   const L=ckLive(),n=L.filter(x=>x.done).length;
   $("progLabel").textContent=`Đã xong ${n}/${L.length}`;$("progBar").style.width=(L.length?n/L.length*100:0)+"%";
   const open=L.filter(x=>!x.done).sort((a,b)=>a.ord-b.ord),dn=L.filter(x=>x.done).sort((a,b)=>(a.dt||0)-(b.dt||0));
-  const li=x=>`<li class="${x.done?"done":""}${x.synced?"":" pend"}"><label><input type="checkbox" data-ckid="${esc(x.id)}" ${x.done?"checked":""}><span>${esc(x.t)}${x.n?`<small>${esc(x.n)}</small>`:""}<small class="ckm">${x.done&&x.dby?"✓ "+esc(x.dby)+" đã xong":""}${!x.done&&x.by?"Thêm bởi "+esc(x.by):""}${onGH&&cfg.url&&cfg.key&&!x.synced?" · ⏳ chờ gửi":""}</small></span></label><button class="ckdel${ckArm===x.id?" arm":""}" data-ckdel="${esc(x.id)}" aria-label="Xóa">${ckArm===x.id?"Xóa?":"✕"}</button></li>`;
+  const li=x=>`<li class="${x.done?"done":""}${x.synced?"":" pend"}" data-id="${esc(x.id)}"${x.done?"":` data-open="1"`}>${x.done?"":`<button type="button" class="ckh" data-ckdrag="${esc(x.id)}" aria-label="Kéo để đổi vị trí (hoặc dùng phím lên/xuống)">⠿</button>`}<label><input type="checkbox" data-ckid="${esc(x.id)}" ${x.done?"checked":""}><span>${esc(x.t)}${x.n?`<small>${esc(x.n)}</small>`:""}<small class="ckm">${x.done&&x.dby?"✓ "+esc(x.dby)+" đã xong":""}${!x.done&&x.by?"Thêm bởi "+esc(x.by):""}${onGH&&cfg.url&&cfg.key&&!x.synced?" · ⏳ chờ gửi":""}</small></span></label><button class="ckdel${ckArm===x.id?" arm":""}" data-ckdel="${esc(x.id)}" aria-label="Xóa">${ckArm===x.id?"Xóa?":"✕"}</button></li>`;
   $("checkList").innerHTML=open.map(li).join("")+(dn.length?`<li class="ckdiv">Đã xong (${dn.length})</li>`+dn.map(li).join(""):"")||`<li class="empty">Chưa có việc nào.</li>`;
   const p=CK.filter(x=>!x.synced).length;
   $("ckStat").textContent=!onGH?"ℹ️ Đang lưu trên máy này. Mở bằng link GitHub để đồng bộ với Google Sheet."
@@ -951,6 +960,46 @@ document.addEventListener("change",e=>{const T=e.target;if(!T.dataset.ckid)retur
   x.done=T.checked;x.dby=T.checked?(cfg.me||""):"";x.dt=T.checked?Date.now():0;x.upd=Date.now();x.synced=false;saveCk();
   const li=T.closest("li");li.classList.toggle("done",T.checked);setTimeout(()=>{renderCheck();tabs()},350);syncCk()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="ckNew"||e.target.id==="ckNote")){e.preventDefault();addCk()}});
+/* drag to reorder (pointer events: chuột + cảm ứng) */
+let ckDrag=null;
+function ckReorder(id){
+  const ids=[...document.querySelectorAll("#checkList li[data-open]")].map(l=>l.dataset.id);
+  const i=ids.indexOf(id);if(i<0)return;
+  const ordOf=k=>{const x=CK.find(y=>y.id===k);return x?x.ord:0};
+  const x=CK.find(y=>y.id===id);if(!x)return;
+  const p=i>0?ordOf(ids[i-1]):null,n=i<ids.length-1?ordOf(ids[i+1]):null;
+  const nv=p==null&&n==null?x.ord:p==null?n-1000:n==null?p+1000:(p+n)/2;
+  if(nv===x.ord)return;
+  x.ord=nv;x.upd=Date.now();x.synced=false;saveCk();renderCheck();syncCk();
+}
+function ckMove(id,dir){
+  const open=ckLive().filter(x=>!x.done).sort((a,b)=>a.ord-b.ord),i=open.findIndex(x=>x.id===id),j=i+dir;
+  if(i<0||j<0||j>=open.length)return;
+  const a=open[i],b=open[j],t=a.ord;a.ord=b.ord;b.ord=t;[a,b].forEach(x=>{x.upd=Date.now();x.synced=false});
+  saveCk();renderCheck();syncCk();const h=document.querySelector(`[data-ckdrag="${CSS.escape(id)}"]`);if(h)h.focus();
+}
+function ckDragUpdate(){
+  if(!ckDrag)return;const d=ckDrag,li=d.li,gap=8;
+  let dy=d.cy+scrollY-d.sy;
+  let prev=li.previousElementSibling,next=li.nextElementSibling;
+  if(prev&&prev.dataset.open&&dy<-(prev.offsetHeight/2)){li.parentNode.insertBefore(li,prev);d.sy-=prev.offsetHeight+gap;dy=d.cy+scrollY-d.sy}
+  else if(next&&next.dataset.open&&dy>next.offsetHeight/2){li.parentNode.insertBefore(next,li);d.sy+=next.offsetHeight+gap;dy=d.cy+scrollY-d.sy}
+  li.style.transform=`translateY(${dy}px)`;
+}
+function ckDragLoop(){if(!ckDrag)return;const y=ckDrag.cy,H=innerHeight;
+  if(y<90)scrollBy(0,-Math.ceil((90-y)/6));else if(y>H-90)scrollBy(0,Math.ceil((y-(H-90))/6));
+  ckDragUpdate();ckDrag.raf=requestAnimationFrame(ckDragLoop)}
+document.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-ckdrag]");if(!h||e.button>0)return;
+  e.preventDefault();const li=h.closest("li");try{h.setPointerCapture(e.pointerId)}catch(x){}
+  ckDrag={li,id:h.dataset.ckdrag,sy:e.clientY+scrollY,cy:e.clientY,h};li.classList.add("dragging");document.body.classList.add("ckdragging");ckDrag.raf=requestAnimationFrame(ckDragLoop)});
+document.addEventListener("pointermove",e=>{if(!ckDrag)return;e.preventDefault();ckDrag.cy=e.clientY},{passive:false});
+function ckDragEnd(){if(!ckDrag)return;const d=ckDrag;ckDrag=null;cancelAnimationFrame(d.raf);
+  d.li.style.transform="";d.li.classList.remove("dragging");document.body.classList.remove("ckdragging");ckReorder(d.id)}
+document.addEventListener("pointerup",ckDragEnd);document.addEventListener("pointercancel",ckDragEnd);
+document.addEventListener("keydown",e=>{const h=e.target.closest&&e.target.closest("[data-ckdrag]");if(!h)return;
+  if(e.key==="ArrowUp"){e.preventDefault();e.stopPropagation();ckMove(h.dataset.ckdrag,-1)}
+  if(e.key==="ArrowDown"){e.preventDefault();e.stopPropagation();ckMove(h.dataset.ckdrag,1)}},true);
+
 addEventListener("online",()=>syncCk());
 setInterval(()=>{if(view==="ck"&&!document.hidden)syncCk()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="ck")syncCk()});
